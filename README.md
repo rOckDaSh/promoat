@@ -8,9 +8,10 @@
 
 | الوثيقة | المحتوى |
 |---|---|
+| [`DOCUMENTATION.md`](./DOCUMENTATION.md) | **الدليل الإنجليزي الشامل للعمل على Promoat Partner API** — طريقة الاستخدام المثالية (45–55s)، قواعد التسعير والباقات، أمثلة `curl` جاهزة، `fix-scene`، وتوجيهات م. معتصم المدمجة مع الـ `SKILL.md` الرسمي |
 | [`docs/HANDOFF_NEW_MACHINE.md`](./docs/HANDOFF_NEW_MACHINE.md) | **دليل استكمال الشغل على أي جهاز جديد** — أين توقفنا، السكربت المعتمد بالتشكيل، شرح كل ملف صوتي وفيديو، وأوامر التشغيل |
-| [`docs/PROMOAT_ISSUES_AND_LEDGER.md`](./docs/PROMOAT_ISSUES_AND_LEDGER.md) | **حصر شامل لمشاكل Promoat Partner API** + جدول الـ 14 عملية كاملة (`584` ← `577` مصروف ← `7` متبقي) + أرقام `workflow_id` وفرق الأسعار |
-| [`docs/EMAIL_TO_MOATASSEM.md`](./docs/EMAIL_TO_MOATASSEM.md) | **نص الإيميل الكامل المرسل إلى م. معتصم (`moatassem@promoat.ai`)** مع المرفقات |
+| [`docs/PROMOAT_ISSUES_AND_LEDGER.md`](./docs/PROMOAT_ISSUES_AND_LEDGER.md) | **حصر شامل لمشاكل Promoat Partner API** + جدول الـ 14 عملية كاملة + تحديث استرداد `447` كريدت (الرصيد الحالي `454`) والتوضيحات التقنية |
+| [`docs/EMAIL_TO_MOATASSEM.md`](./docs/EMAIL_TO_MOATASSEM.md) | **نص الإيميل الكامل ورد م. معتصم (`moatassem@promoat.ai`)** مع المرفقات |
 | [`archive/user_uploads/MANIFEST.md`](./archive/user_uploads/MANIFEST.md) | **فهرس كل المرفقات الأصلية** المرفوعة أثناء العمل (الصور المرجعية، لقطات الأخطاء، ونسخ الصوت) |
 | [`docs/data/`](./docs/data/) | ملفات **Whisper JSON** للتزامن (`voice_egyptian_v2.json` وغيرها) وحالات عمليات Promoat (`promoat_*.json`) |
 
@@ -21,6 +22,7 @@
 ```text
 promoat/
 ├── README.md                          # هذا الملف
+├── DOCUMENTATION.md                   # الدليل الإنجليزي الشامل لطريقة الاستخدام المثالية والـ API
 ├── .gitignore                         # استبعاد .voicetut-venv / .hyperframes / .transcode-cache / .env
 ├── docs/
 │   ├── HANDOFF_NEW_MACHINE.md         # دليل المتابعة الشامل للأجنت والمطور

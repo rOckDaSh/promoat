@@ -6,9 +6,11 @@
 
 ## 1. أين توقفنا الآن (الحالة الحالية)
 
-1. **التواصل مع Promoat (`moatassem@promoat.ai`):**
-   - تم تجهيز وإرسال الإيميل الكامل لمهندس معتصم للمطالبة بـ: (1) نقل تسعيرة التطبيق (`EGP 1,499.99/mo`) إلى الـ Partner Platform، (2) دليل `.md` رسمي لأفضل الممارسات مع Claude/Gemini، (3) تعويض عن `447` كريدت في فيديوهات معيبة.
-   - التفاصيل الكاملة في [`docs/EMAIL_TO_MOATASSEM.md`](./EMAIL_TO_MOATASSEM.md) و[`docs/PROMOAT_ISSUES_AND_LEDGER.md`](./PROMOAT_ISSUES_AND_LEDGER.md).
+1. **التواصل مع Promoat (`moatassem@promoat.ai`) — تم استلام الرد بتاريخ 2026-12-16:**
+   - **تم استرداد `447` كريدت** وأصبح الرصيد الحالي **`454` كريدت**.
+   - **الدليل التشغيلي الإنجليزي الكامل جاهز للعمل الفوري:** راجع [`DOCUMENTATION.md`](../DOCUMENTATION.md) الذي يجمع ملف الـ Skill الرسمي (`https://platform.promoat.ai/skill/SKILL.md` v1.5.0) مع كل توصيات مهندس معتصم (فيديو 45–55s في طلب واحد، أفكار ~8 ثوانٍ لتقليل الصمت، `scene_prompt` لا يعمل مع `first_frame_url`، واستخدام `fix-scene` بدون `description` بـ `~21` كريدت لإصلاح مشهد واحد مع `dry_run: true` أولاً).
+   - **تنبيه تجديد الباقة:** الباقة الأسبوعية تتجدد يوم **17 ديسمبر 2026**؛ للتحويل إلى الشهرية (`$29.99/mo` لـ `2,219` كريدت ≈ 16 فيديو) ادخل `Dashboard → Change plan → Monthly` قبل يوم 17 ديسمبر (أول مرة يُدفع الفرق فقط).
+   - التفاصيل الكاملة للرسالة والرد في [`docs/EMAIL_TO_MOATASSEM.md`](./EMAIL_TO_MOATASSEM.md) و[`docs/PROMOAT_ISSUES_AND_LEDGER.md`](./PROMOAT_ISSUES_AND_LEDGER.md).
 2. **المسار المتبقي للصوت الماستر (`voice_fixed_yefhamak.mp3`):**
    - الملف [`voice_fixed_yefhamak.mp3`](../voice_fixed_yefhamak.mp3) (`48.43s`, `48 kHz`, `192 kbps`, محسّن عبر Adobe Podcast) هو أفضل نسخة كاملة حالياً، لكنه يحتاج تعديلاً أخيراً في مقطع **الشرط الثاني (`16.92s → 21.76s`)**:
      - `"تاني حاجة، Relevant، بيعبّر عن تخصصك عشان العميل يفهمك ويلقاك بسرعة."`
