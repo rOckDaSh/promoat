@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <title>TRICKCES — 50/50 Split Motion + Live Brand Naming Reel</title>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/gsap.min.js"></script>
+  <style>
+    @font-face { font-family: 'Cairo'; src: url('assets/fonts/Cairo-Variable.ttf') format('truetype'); font-weight: 300 900; font-style: normal; }
+    @font-face { font-family: 'Aref Ruqaa'; src: url('assets/fonts/ArefRuqaa-Bold.ttf') format('truetype'); font-weight: 700; font-style: normal; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 1080px; height: 1920px; overflow: hidden; background: #061125; }
+    #root { position: relative; width: 1080px; height: 1920px; background: #061125; overflow: hidden; font-family: 'Cairo', sans-serif; direction: rtl; }
+
+    /* TOP HALF (0 .. 960px): Motion Graphics + 3D Visuals + Vectors */
+    #top-motion {
+      position: absolute; top: 0; left: 0; width: 1080px; height: 960px;
+      overflow: hidden; z-index: 10; pointer-events: none;
+    }
+
+    /* GLOWING SPLIT HORIZON DIVIDER AT y = 960px */
+    #split-divider {
+      position: absolute; top: 958px; left: 0; width: 1080px; height: 5px; z-index: 25; pointer-events: none;
+      background: linear-gradient(90deg, rgba(232,201,142,0.45) 0%, #e8c98e 22%, #F41C27 50%, #e8c98e 78%, rgba(232,201,142,0.45) 100%);
+      box-shadow: 0 0 22px rgba(232, 201, 142, 0.55), 0 0 14px rgba(244, 28, 39, 0.45);
+    }
+
+    /* BOTTOM HALF (960 .. 1920px): Real Live Talking-Head Video (Top half of presenter shot ONLY) */
+    #bottom-viewport {
+      position: absolute; top: 960px; left: 0; width: 1080px; height: 960px;
+      overflow: hidden; z-index: 5; background: #061125;
+    }
+    #cam-rig {
+      position: absolute; left: 0; top: -65px; width: 1080px; height: 1920px;
+      transform-origin: 50% 24%; will-change: transform, filter;
+    }
+    #presenter {
+      position: absolute; inset: 0; width: 1080px; height: 1920px; object-fit: cover;
+    }
+    #scrim-bottom {
+      position: absolute; bottom: 0; left: 0; right: 0; height: 160px; z-index: 8; pointer-events: none;
+      background: linear-gradient(0deg, rgba(6, 17, 37, 0.35) 0%, rgba(6, 17, 37, 0) 100%);
+    }
+
+    /* Subtle Gold/Crimson Optical Light Streak across split */
+    #seam-streak {
+      position: absolute; inset: 0; z-index: 26; pointer-events: none; opacity: 0;
+      background: linear-gradient(90deg, transparent 0%, rgba(232,201,142,0.20) 44%, rgba(244,28,39,0.16) 52%, transparent 100%);
+      mix-blend-mode: screen;
+    }
+
+    #captions { position: absolute; inset: 0; pointer-events: none; z-index: 40; }
+    #captions #root { background: transparent !important; }
+
+    /* Fixed Vertical TRICKCES Left Rail */
+    #brand-rail-left {
+      position: absolute; left: 26px; top: 50%;
+      writing-mode: vertical-rl; text-orientation: mixed; direction: ltr;
+      font-family: 'JetBrains Mono', monospace; font-size: 22px; font-weight: 700; letter-spacing: 0.20em;
+      color: rgba(232, 201, 142, 0.90); text-shadow: 0 2px 12px rgba(6, 17, 37, 0.95);
+      z-index: 30; pointer-events: none; white-space: nowrap; display: inline-flex; align-items: center; gap: 16px;
+    }
+    #brand-rail-left::before, #brand-rail-left::after {
+      content: ''; display: block; width: 2.5px; height: 44px;
+      background: linear-gradient(180deg, transparent, #F41C27, transparent); border-radius: 99px;
+    }
+  </style>
+</head>
+<body>
+  <div id="root" class="clip" data-composition-id="root" data-width="1080" data-height="1920" data-fps="30" data-duration="48.40">
+    <!-- TOP 50%: TRICKCES Motion Graphics, 3D Visuals & Vectors -->
+    <div id="top-motion" class="clip" data-composition-id="top-motion" data-composition-src="compositions/top-motion.html" data-start="0.00" data-duration="48.40" data-track="1" data-track-kind="graphics"></div>
+
+    <!-- Glowing Split Horizon Divider -->
+    <div id="split-divider" data-layout-ignore="true"></div>
+    <div id="seam-streak" data-layout-ignore="true"></div>
+
+    <!-- BOTTOM 50%: Live Talking-Head Video (Cropped cleanly to upper torso & face) -->
+    <div id="bottom-viewport" data-layout-ignore="true">
+      <div id="cam-rig" data-layout-ignore="true">
+        <video id="presenter" class="clip" src="assets/presenter.mp4" data-start="0.00" data-duration="48.40" data-track="0" muted playsinline></video>
+      </div>
+      <div id="scrim-bottom" data-layout-ignore="true"></div>
+    </div>
+
+    <!-- Fixed Vertical URL Rail -->
+    <div id="brand-rail-left" data-layout-ignore="true">WWW.TRICKCES.COM</div>
+
+    <!-- Word-by-Word Arabic Captions (safely below chin in bottom half) -->
+    <div id="captions" class="clip" data-track-kind="captions" data-composition-id="captions" data-composition-src="compositions/captions.html" data-start="0.00" data-duration="48.40" data-track="2"></div>
+
+    <!-- Audio Layers -->
+    <audio id="vo-original" class="clip" src="assets/vo-original.mp3"            data-start="0.00"  data-duration="48.40" data-volume="1.0"  data-track="3"></audio>
+    <audio id="bgm-bed"     class="clip" src="assets/bgm-trickces-bed-63s.wav" data-start="0.00"  data-duration="48.40" data-volume="0.11" data-fade-out="0.60" data-track="4"></audio>
+
+    <!-- Track 5: Non-overlapping Logo & Keyword Pops -->
+    <audio id="sfx-pop-trickces" class="clip" src="assets/sfx-pop-ui.wav"    data-start="13.06" data-duration="0.16" data-volume="0.34" data-track="5"></audio>
+    <audio id="sfx-pop-nike"     class="clip" src="assets/sfx-pop-ui.wav"    data-start="24.36" data-duration="0.14" data-volume="0.32" data-track="5"></audio>
+    <audio id="sfx-pop-uber"     class="clip" src="assets/sfx-pop-ui.wav"    data-start="24.84" data-duration="0.14" data-volume="0.32" data-track="5"></audio>
+    <audio id="sfx-pop-zain"     class="clip" src="assets/sfx-pop-ui.wav"    data-start="25.44" data-duration="0.14" data-volume="0.32" data-track="5"></audio>
+    <audio id="sfx-pop-wipo"     class="clip" src="assets/sfx-pop-ui.wav"    data-start="31.16" data-duration="0.16" data-volume="0.34" data-track="5"></audio>
+    <audio id="sfx-thud-lock"    class="clip" src="assets/sfx-thud-lock.wav" data-start="34.40" data-duration="0.28" data-volume="0.38" data-track="5"></audio>
+    <audio id="sfx-pop-com"      class="clip" src="assets/sfx-pop.wav"       data-start="38.50" data-duration="0.14" data-volume="0.30" data-track="5"></audio>
+    <audio id="sfx-pop-ai"       class="clip" src="assets/sfx-pop.wav"       data-start="39.34" data-duration="0.14" data-volume="0.30" data-track="5"></audio>
+    <audio id="sfx-pop-io"       class="clip" src="assets/sfx-pop.wav"       data-start="39.80" data-duration="0.14" data-volume="0.30" data-track="5"></audio>
+    <audio id="sfx-ding-cta"     class="clip" src="assets/sfx-ding-dm.wav"   data-start="47.20" data-duration="0.32" data-volume="0.40" data-track="5"></audio>
+
+    <!-- Track 6: Non-overlapping Camera Cut & Seam Transition SFX -->
+    <audio id="sfx-seam-01" class="clip" src="assets/sfx-whoosh-fast.wav" data-start="7.82"  data-duration="0.34" data-volume="0.34" data-track="6"></audio>
+    <audio id="sfx-seam-02" class="clip" src="assets/sfx-whoosh.wav"      data-start="16.42" data-duration="0.26" data-volume="0.32" data-track="6"></audio>
+    <audio id="sfx-seam-03" class="clip" src="assets/sfx-zoom-dive.wav"   data-start="21.62" data-duration="0.42" data-volume="0.36" data-track="6"></audio>
+    <audio id="sfx-seam-04" class="clip" src="assets/sfx-whoosh-fast.wav" data-start="27.20" data-duration="0.34" data-volume="0.34" data-track="6"></audio>
+    <audio id="sfx-seam-05" class="clip" src="assets/sfx-cut.wav"         data-start="35.30" data-duration="0.11" data-volume="0.36" data-track="6"></audio>
+    <audio id="sfx-seam-06" class="clip" src="assets/sfx-zoom-impact.wav" data-start="44.04" data-duration="0.46" data-volume="0.38" data-track="6"></audio>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    gsap.set("#brand-rail-left", { yPercent: -50 });
+    gsap.set("#cam-rig", { scale: 1.00, x: 0, y: 0, filter: "blur(0px)" });
+
+    function lightWhip(tAt, dir) {
+      tl.fromTo("#seam-streak",
+        { x: dir * 680, opacity: 0 },
+        { x: 0, opacity: 0.50, duration: 0.14, ease: "power2.in", immediateRender: false },
+        tAt - 0.08
+      );
+      tl.to("#seam-streak", { x: dir * -680, opacity: 0, duration: 0.16, ease: "power2.out" }, tAt + 0.06);
+    }
+
+    // Multi-Cam Shots inside Bottom 50% Live Viewport (Dead-Centered horizontally x=0 at all times)
+    tl.to("#cam-rig", { scale: 1.08, x: 0, y: 8, duration: 0.65, ease: "power3.inOut" }, 4.20);
+
+    lightWhip(7.88, 1);
+    tl.set("#cam-rig", { scale: 1.15, x: 0, y: 12 }, 7.88);
+    tl.to("#cam-rig", { scale: 1.12, x: 0, duration: 0.30, ease: "expo.out" }, 7.88);
+    tl.to("#cam-rig", { scale: 1.04, x: 0, y: 6, duration: 0.50, ease: "power2.out" }, 13.06);
+
+    tl.set("#cam-rig", { scale: 1.10, x: 0, y: 8 }, 16.48);
+    tl.to("#cam-rig", { scale: 1.08, x: 0, duration: 0.32, ease: "power3.out" }, 16.48);
+
+    tl.to("#cam-rig", { scale: 1.16, x: 0, y: 14, duration: 0.38, ease: "expo.out" }, 21.68);
+
+    lightWhip(27.26, 1);
+    tl.set("#cam-rig", { scale: 1.00, x: 0, y: 0 }, 27.26);
+    tl.to("#cam-rig", { scale: 1.12, x: 0, y: 10, duration: 0.24, ease: "back.out(1.4)" }, 34.40);
+    tl.to("#cam-rig", { scale: 1.09, x: 0, duration: 0.20 }, 34.64);
+
+    tl.to("#cam-rig", { filter: "blur(7px)", duration: 0.14, ease: "power2.in" }, 35.22);
+    tl.set("#cam-rig", { scale: 1.08, x: 0, y: 8 }, 35.36);
+    tl.to("#cam-rig", { filter: "blur(0px)", duration: 0.24, ease: "power2.out" }, 35.36);
+
+    tl.fromTo("#cam-rig",
+      { scale: 1.16, x: 0, y: 12 },
+      { scale: 1.09, x: 0, y: 8, duration: 0.44, ease: "expo.out", immediateRender: false },
+      44.10
+    );
+
+    window.__timelines = window.__timelines || {};
+    window.__timelines["root"] = tl;
+    window.__timeline = tl;
+  </script>
+</body>
+</html>

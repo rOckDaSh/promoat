@@ -1,0 +1,37 @@
+{
+  "character_id": "9a762d15-642b-4ae7-8145-953678a0b523",
+  "frame_url": "https://pub-69e7ff4e5e7741d78df6928bffdd75ee.r2.dev/partner-uploads/2a3f4470-849e-489c-acf2-c0c8f9a2bfce/13342e8d-113c-4400-bd0b-314ec1b9ab16.jpg",
+  "audio_url": "https://pub-69e7ff4e5e7741d78df6928bffdd75ee.r2.dev/partner-uploads/2a3f4470-849e-489c-acf2-c0c8f9a2bfce/760ce75f-3b99-4321-8c29-ce7505d76143.mp3",
+  "estimate": {
+    "mode": "talking_head",
+    "credits_required": 149,
+    "credits_balance": 249,
+    "sufficient_credits": true,
+    "estimated_seconds": 48.4,
+    "billed_seconds": 49,
+    "resolution": "1080P",
+    "job_type": "talking_head_video",
+    "price_table_version": "2026-11-11",
+    "lines": [
+      {
+        "kind": "generation",
+        "credits": 140,
+        "quantity": 50,
+        "unit": "output_second"
+      },
+      {
+        "kind": "transcription",
+        "credits": 9
+      }
+    ],
+    "clips": [],
+    "breakdown": {
+      "render_credits": 149,
+      "lipsync_credits": 0,
+      "tts_credits": 0,
+      "first_frame_credits": 0,
+      "captions_credits": 0
+    },
+    "warnings": []
+  }
+}

@@ -1,0 +1,139 @@
+<template>
+  <style>
+@font-face { font-family: 'Cairo'; src: url('assets/fonts/Cairo-Variable.ttf') format('truetype'); font-weight: 300 900; font-style: normal; }
+@font-face { font-family: 'Aref Ruqaa'; src: url('assets/fonts/ArefRuqaa-Bold.ttf') format('truetype'); font-weight: 700; font-style: normal; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+#root {
+  position: absolute; inset: 0;
+  background: #061125; color: #f4f7fb;
+  font-family: 'Cairo', sans-serif; direction: rtl; overflow: hidden;
+}
+.bg-grid {
+  position: absolute; inset: 0;
+  background-image:
+    linear-gradient(to right, rgba(232, 201, 142, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(232, 201, 142, 0.05) 1px, transparent 1px);
+  background-size: 60px 60px;
+  mask-image: radial-gradient(ellipse 76% 68% at 50% 48%, #000 35%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 76% 68% at 50% 48%, #000 35%, transparent 100%);
+  pointer-events: none; z-index: 0;
+}
+.bg-glow {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(circle 540px at 50% 42%, rgba(25, 68, 138, 0.24), transparent 72%),
+    radial-gradient(circle 420px at 50% 56%, rgba(232, 201, 142, 0.14), transparent 72%);
+  pointer-events: none; z-index: 0;
+}
+.outro-stage {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 36px; padding: 200px 120px 260px; z-index: 4; text-align: center;
+}
+.outro-lockup {
+  display: inline-flex; align-items: center; gap: 18px;
+  padding: 16px 34px; border-radius: 999px;
+  background: rgba(11, 29, 58, 0.85);
+  border: 2px solid rgba(232, 201, 142, 0.45);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.45);
+  direction: ltr; unicode-bidi: isolate;
+}
+.outro-lockup .tk-mark { width: 44px; height: 44px; display: block; }
+.outro-word {
+  font-family: 'Montserrat', 'Inter', sans-serif;
+  font-weight: 800; font-size: 36px; letter-spacing: 0.18em; color: #ffffff;
+}
+.orbit-box { position: relative; width: 500px; height: 500px; display: flex; align-items: center; justify-content: center; }
+.slogan-h1 { font-size: 58px; font-weight: 900; line-height: 1.3; color: #ffffff; }
+.slogan-h2 {
+  position: relative; display: inline-block;
+  font-family: 'Aref Ruqaa', 'Cairo', serif; font-size: 68px; font-weight: 700;
+  color: #e8c98e; text-shadow: 0 0 36px rgba(232, 201, 142, 0.45);
+}
+.pillars-row {
+  display: grid; grid-template-columns: repeat(2, 296px); gap: 14px;
+  justify-content: center; direction: ltr;
+}
+.pillar-pill {
+  padding: 12px 18px; border-radius: 999px; text-align: center;
+  background: #0b1d3a; border: 1.5px solid rgba(232, 201, 142, 0.35);
+  font-family: 'Montserrat', 'Inter', sans-serif; font-size: 19px; font-weight: 800; color: #f4f7fb;
+}
+.pillar-pill.primary { border-color: rgba(244, 28, 39, 0.72); color: #FF3842; }
+.outro-url {
+  font-family: 'JetBrains Mono', monospace; font-size: 32px; font-weight: 800;
+  letter-spacing: 0.08em; color: #e8c98e; direction: ltr; unicode-bidi: isolate;
+}
+  </style>
+  <div id="root" data-composition-id="b13-outro" data-width="1080" data-height="1920">
+    <div class="bg-grid" data-layout-ignore="true"></div>
+    <div class="bg-glow" data-layout-ignore="true"></div>
+    <div class="outro-stage">
+      <div class="outro-lockup" data-layout-ignore="true"><svg class="tk-mark" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <g transform="translate(-3.00, -1.00) scale(1.060)">
+    <path fill="#F41C27" d="M 17.12 21.64 A 2.60 2.60 0 0 1 19.68 19.50 L 61.89 19.50 A 2.60 2.60 0 0 1 64.45 22.56 L 62.85 31.52 A 2.40 2.40 0 0 1 60.49 33.50 L 53.76 33.50 A 1.40 1.40 0 0 0 52.37 34.76 L 51.63 41.88 A 2.00 2.00 0 0 1 50.31 43.56 L 38.36 47.79 A 2.00 2.00 0 0 1 35.70 45.78 L 36.37 35.42 A 1.80 1.80 0 0 0 34.58 33.50 L 18.11 33.50 A 2.60 2.60 0 0 1 15.55 30.44 Z M 31.69 75.07 A 2.20 2.20 0 0 1 33.31 73.44 L 44.69 70.67 A 2.20 2.20 0 0 1 47.37 73.22 L 44.96 86.05 A 3.00 3.00 0 0 1 42.01 88.50 L 32.30 88.50 A 3.00 3.00 0 0 1 29.38 84.81 Z M 11.642 56.384 A 56.000 56.000 0 0 0 71.859 32.664 A 4.198 4.198 0 0 1 78.826 37.349 A 66.400 66.400 0 0 1 9.762 64.411 A 4.123 4.123 0 0 1 11.642 56.384 Z M 79.16 9.64 A 0.90 0.90 0 0 1 80.84 9.64 L 82.73 14.46 A 1.40 1.40 0 0 0 83.95 15.35 L 89.12 15.66 A 0.90 0.90 0 0 1 89.64 17.25 L 85.64 20.54 A 1.40 1.40 0 0 0 85.17 21.97 L 86.48 26.99 A 0.90 0.90 0 0 1 85.12 27.97 L 80.75 25.18 A 1.40 1.40 0 0 0 79.25 25.18 L 74.88 27.97 A 0.90 0.90 0 0 1 73.52 26.99 L 74.83 21.97 A 1.40 1.40 0 0 0 74.36 20.54 L 70.36 17.25 A 0.90 0.90 0 0 1 70.88 15.66 L 76.05 15.35 A 1.40 1.40 0 0 0 77.27 14.46 Z"/>
+  </g>
+</svg><span class="outro-word">TRICKCES</span></div>
+      <div class="orbit-box">
+        <svg viewBox="0 0 520 520" width="500" height="500" style="overflow:visible;">
+          <defs>
+            <linearGradient id="b13-orbG" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#F41C27"/>
+              <stop offset="50%" stop-color="#e8c98e"/>
+              <stop offset="100%" stop-color="#76c9ec"/>
+            </linearGradient>
+            <radialGradient id="b13-coreG" cx="50%" cy="42%" r="64%">
+              <stop offset="0%" stop-color="#19427a"/>
+              <stop offset="58%" stop-color="#0d2347"/>
+              <stop offset="100%" stop-color="#061125"/>
+            </radialGradient>
+            <pattern id="b13-corePattern" width="24" height="24" patternUnits="userSpaceOnUse">
+              <path d="M 24 0 L 0 0 0 24" fill="none" stroke="rgba(118,201,236,0.16)" stroke-width="1.2"/>
+              <circle cx="0" cy="0" r="1.5" fill="rgba(232,201,142,0.22)"/>
+            </pattern>
+            <filter id="b13-badgeShadow" x="-20%" y="-20%" width="140%" height="140%">
+              <feDropShadow dx="0" dy="14" stdDeviation="14" flood-color="#000000" flood-opacity="0.55"/>
+            </filter>
+          </defs>
+          <circle cx="260" cy="260" r="230" fill="none" stroke="rgba(232,201,142,0.34)" stroke-width="2.2" stroke-dasharray="6 8"/>
+          <g id="b13-ring">
+            <circle cx="260" cy="260" r="188" fill="none" stroke="rgba(244,28,39,0.68)" stroke-width="2.8" stroke-dasharray="24 14"/>
+            <path d="M 52 260 A 208 208 0 0 1 468 260" fill="none" stroke="url(#b13-orbG)" stroke-width="4" stroke-linecap="round"/>
+            <circle cx="52" cy="260" r="9" fill="#F41C27"/>
+            <circle cx="468" cy="260" r="9" fill="#76c9ec"/>
+            <circle cx="260" cy="72" r="8" fill="#e8c98e"/>
+          </g>
+          <circle cx="260" cy="260" r="152" fill="none" stroke="rgba(244,28,39,0.72)" stroke-width="2.2"/>
+          <circle cx="260" cy="260" r="138" fill="url(#b13-coreG)" stroke="#e8c98e" stroke-width="4" filter="url(#b13-badgeShadow)"/>
+          <circle cx="260" cy="260" r="136" fill="url(#b13-corePattern)"/>
+          <circle cx="260" cy="260" r="118" fill="none" stroke="rgba(118,201,236,0.22)" stroke-width="1.5" stroke-dasharray="4 6"/>
+          <g transform="translate(169, 169) scale(1.82)">
+            <g transform="translate(-3.00, -1.00) scale(1.060)">
+              <path fill="#F41C27" d="M 17.12 21.64 A 2.60 2.60 0 0 1 19.68 19.50 L 61.89 19.50 A 2.60 2.60 0 0 1 64.45 22.56 L 62.85 31.52 A 2.40 2.40 0 0 1 60.49 33.50 L 53.76 33.50 A 1.40 1.40 0 0 0 52.37 34.76 L 51.63 41.88 A 2.00 2.00 0 0 1 50.31 43.56 L 38.36 47.79 A 2.00 2.00 0 0 1 35.70 45.78 L 36.37 35.42 A 1.80 1.80 0 0 0 34.58 33.50 L 18.11 33.50 A 2.60 2.60 0 0 1 15.55 30.44 Z M 31.69 75.07 A 2.20 2.20 0 0 1 33.31 73.44 L 44.69 70.67 A 2.20 2.20 0 0 1 47.37 73.22 L 44.96 86.05 A 3.00 3.00 0 0 1 42.01 88.50 L 32.30 88.50 A 3.00 3.00 0 0 1 29.38 84.81 Z M 11.642 56.384 A 56.000 56.000 0 0 0 71.859 32.664 A 4.198 4.198 0 0 1 78.826 37.349 A 66.400 66.400 0 0 1 9.762 64.411 A 4.123 4.123 0 0 1 11.642 56.384 Z M 79.16 9.64 A 0.90 0.90 0 0 1 80.84 9.64 L 82.73 14.46 A 1.40 1.40 0 0 0 83.95 15.35 L 89.12 15.66 A 0.90 0.90 0 0 1 89.64 17.25 L 85.64 20.54 A 1.40 1.40 0 0 0 85.17 21.97 L 86.48 26.99 A 0.90 0.90 0 0 1 85.12 27.97 L 80.75 25.18 A 1.40 1.40 0 0 0 79.25 25.18 L 74.88 27.97 A 0.90 0.90 0 0 1 73.52 26.99 L 74.83 21.97 A 1.40 1.40 0 0 0 74.36 20.54 L 70.36 17.25 A 0.90 0.90 0 0 1 70.88 15.66 L 76.05 15.35 A 1.40 1.40 0 0 0 77.27 14.46 Z"/>
+            </g>
+          </g>
+        </svg>
+      </div>
+      <div>
+        <div class="slogan-h1">نصنع الأعمال الإبداعية</div>
+        <div id="b13-genius" class="slogan-h2" data-layout-allow-overflow>بأيدٍ عبقرية</div>
+      </div>
+      <div class="pillars-row" data-layout-ignore="true">
+        <span class="pillar-pill primary">01 · SOFTWARE</span>
+        <span class="pillar-pill">02 · CYBER SECURITY</span>
+        <span class="pillar-pill">03 · DIGITAL MARKETING</span>
+        <span class="pillar-pill" style="color:#76c9ec;border-color:rgba(118,201,236,0.45);">04 · IT SUPPORT</span>
+      </div>
+      <div class="outro-url" data-layout-allow-caption-zone>www.trickces.com</div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#b13-ring", { rotation: 0, transformOrigin: "50% 50%" }, { rotation: 54, duration: 4.80, ease: "power1.out" }, 0.10);
+    tl.fromTo(".outro-lockup", { scale: 1 }, { scale: 1.07, duration: 0.24, ease: "back.out(1.7)" }, 0.32);
+    tl.to(".outro-lockup", { scale: 1.0, duration: 0.22, ease: "power2.out" }, 0.56);
+    tl.fromTo("#b13-genius", { scale: 1 }, { scale: 1.14, duration: 0.30, ease: "back.out(1.7)" }, 3.00);
+    tl.to("#b13-genius", { scale: 1.0, duration: 0.26, ease: "power2.out" }, 3.30);
+    window.__timelines["b13-outro"] = tl;
+  </script>
+</template>

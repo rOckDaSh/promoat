@@ -1,0 +1,39 @@
+{
+  "balance": 117,
+  "frame_url": "https://pub-69e7ff4e5e7741d78df6928bffdd75ee.r2.dev/partner-uploads/2a3f4470-849e-489c-acf2-c0c8f9a2bfce/13342e8d-113c-4400-bd0b-314ec1b9ab16.jpg",
+  "character_id": "9a762d15-642b-4ae7-8145-953678a0b523",
+  "quotes": [
+    {
+      "name": "clipA_0_16.48",
+      "dur": 16.48,
+      "audio_url": "https://pub-69e7ff4e5e7741d78df6928bffdd75ee.r2.dev/partner-uploads/2a3f4470-849e-489c-acf2-c0c8f9a2bfce/e83da2c1-934a-454d-b02d-695bc72368ea.mp3",
+      "credits": 59,
+      "billed_s": 17,
+      "sufficient": true
+    },
+    {
+      "name": "clipB_16.48_27.26",
+      "dur": 10.78,
+      "audio_url": "https://pub-69e7ff4e5e7741d78df6928bffdd75ee.r2.dev/partner-uploads/2a3f4470-849e-489c-acf2-c0c8f9a2bfce/f78864f2-3406-4bcc-b5ad-aab635923629.mp3",
+      "credits": 44,
+      "billed_s": 11,
+      "sufficient": true
+    },
+    {
+      "name": "clipC_27.26_35.36",
+      "dur": 8.1,
+      "audio_url": "https://pub-69e7ff4e5e7741d78df6928bffdd75ee.r2.dev/partner-uploads/2a3f4470-849e-489c-acf2-c0c8f9a2bfce/8835c4a3-c0d5-468d-83ef-fb24ae74234b.mp3",
+      "credits": 30,
+      "billed_s": 9,
+      "sufficient": true
+    },
+    {
+      "name": "clipD_35.36_48.43",
+      "dur": 13.07,
+      "audio_url": "https://pub-69e7ff4e5e7741d78df6928bffdd75ee.r2.dev/partner-uploads/2a3f4470-849e-489c-acf2-c0c8f9a2bfce/e16f762b-8430-4c5f-b755-d755fb278bed.mp3",
+      "credits": 47,
+      "billed_s": 14,
+      "sufficient": true
+    }
+  ]
+}

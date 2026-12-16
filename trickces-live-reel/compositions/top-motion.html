@@ -1,0 +1,476 @@
+<template>
+  <style>
+    @font-face { font-family: 'Cairo'; src: url('assets/fonts/Cairo-Variable.ttf') format('truetype'); font-weight: 300 900; font-style: normal; }
+    @font-face { font-family: 'Aref Ruqaa'; src: url('assets/fonts/ArefRuqaa-Bold.ttf') format('truetype'); font-weight: 700; font-style: normal; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    #root {
+      position: absolute; top: 0; left: 0; width: 1080px; height: 960px;
+      background: #061125; color: #f4f7fb; font-family: 'Cairo', sans-serif;
+      direction: rtl; overflow: hidden;
+    }
+
+    /* TRICKCES Official Grid & Ambient Glow */
+    .bg-grid {
+      position: absolute; inset: 0;
+      background-image:
+        linear-gradient(to right, rgba(232, 201, 142, 0.05) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(232, 201, 142, 0.05) 1px, transparent 1px);
+      background-size: 56px 56px;
+      mask-image: radial-gradient(ellipse 82% 76% at 50% 50%, #000 38%, transparent 100%);
+      -webkit-mask-image: radial-gradient(ellipse 82% 76% at 50% 50%, #000 38%, transparent 100%);
+      pointer-events: none; z-index: 0;
+    }
+    .bg-glow {
+      position: absolute; inset: 0; pointer-events: none; z-index: 0;
+      background: radial-gradient(circle 460px at 50% 54%, rgba(25, 68, 138, 0.28), transparent 72%);
+    }
+
+    /* Top Header Bar (Safely below TikTok top search bar & tabs: y >= 150px) */
+    .top-bar {
+      position: absolute; top: 150px; left: 76px; right: 76px;
+      display: flex; justify-content: space-between; align-items: center; z-index: 20;
+    }
+    .top-brand {
+      display: inline-flex; align-items: center; gap: 12px;
+      padding: 10px 26px; border-radius: 999px;
+      background: rgba(11, 29, 58, 0.90); border: 1.5px solid rgba(232, 201, 142, 0.48);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+      direction: ltr; unicode-bidi: isolate;
+    }
+    .tk-mark { width: 30px; height: 30px; display: block; flex-shrink: 0; }
+    .tk-word {
+      font-family: 'Montserrat', 'Cairo', sans-serif; font-size: 20px; font-weight: 800;
+      letter-spacing: 0.16em; color: #ffffff; white-space: nowrap;
+    }
+    .step-pill {
+      display: inline-flex; align-items: center; gap: 10px;
+      padding: 10px 26px; border-radius: 999px;
+      background: rgba(11, 29, 58, 0.90); border: 1.5px solid rgba(232, 201, 142, 0.48);
+      direction: ltr; unicode-bidi: isolate;
+    }
+    .step-dot { width: 10px; height: 10px; border-radius: 50%; background: #F41C27; box-shadow: 0 0 10px #F41C27; }
+    .step-code { font-family: 'JetBrains Mono', monospace; font-size: 21px; font-weight: 800; color: #e8c98e; letter-spacing: 0.08em; }
+
+    /* Motion Stage (y: 212 .. 765, generous safe space below TikTok bar & above raised captions at y=774) */
+    .motion-stage {
+      position: absolute; top: 212px; left: 90px; width: 900px; height: 555px;
+      z-index: 5; overflow: visible;
+    }
+    .m-scene {
+      position: absolute; inset: 0; display: flex; flex-direction: column;
+      align-items: center; justify-content: flex-start; gap: 20px;
+      opacity: 0; visibility: hidden; will-change: transform, opacity, filter;
+    }
+
+    /* Typography */
+    .head-block {
+      width: 100%; text-align: center; display: flex; flex-direction: column;
+      align-items: center; gap: 6px; z-index: 6;
+    }
+    .kicker {
+      font-size: 22px; font-weight: 800; color: #aab8cb;
+      display: inline-flex; align-items: center; gap: 10px; direction: rtl;
+    }
+    .kicker-en { font-family: 'JetBrains Mono', monospace; direction: ltr; unicode-bidi: isolate; }
+    .h-main { font-size: 44px; font-weight: 900; line-height: 1.24; color: #ffffff; }
+    .h-sub { font-family: 'Aref Ruqaa', 'Cairo', serif; font-size: 38px; font-weight: 700; color: #e8c98e; line-height: 1.22; }
+    .mono { font-family: 'JetBrains Mono', monospace; direction: ltr; unicode-bidi: isolate; display: inline-block; }
+
+    /* Motion Kham Inline Badges */
+    .sem-crimson {
+      display: inline-block; padding: 3px 22px 5px; margin: 0 8px; border-radius: 14px;
+      background: #3b0f18; border: 2px solid #F41C27; color: #FF3842; line-height: 1.18;
+    }
+    .sem-gold {
+      display: inline-block; padding: 3px 22px 5px; margin: 0 8px; border-radius: 14px;
+      background: #241e16; border: 2px solid #e8c98e; color: #e8c98e; line-height: 1.18;
+    }
+
+    /* Direct-on-Canvas Visual + Floating Elements (ZERO Outer Card Box!) */
+    .stage-body {
+      width: 100%; height: 320px; display: flex; align-items: center; justify-content: center;
+      gap: 28px; position: relative; padding: 0 16px;
+    }
+    .render-3d-wrap {
+      width: 300px; height: 305px; flex-shrink: 0; position: relative;
+      display: flex; align-items: center; justify-content: center;
+      background: transparent; overflow: visible;
+    }
+    .render-3d-wrap img {
+      width: 100%; height: 100%; object-fit: contain; display: block; transform: scale(1.26);
+      -webkit-mask-image: radial-gradient(ellipse 68% 68% at 50% 50%, #000 50%, transparent 94%);
+      mask-image: radial-gradient(ellipse 68% 68% at 50% 50%, #000 50%, transparent 94%);
+      mix-blend-mode: lighten;
+    }
+    .ui-board {
+      width: 530px; flex: none; padding: 8px 6px;
+      background: transparent; border: none; box-shadow: none;
+      display: flex; flex-direction: column; align-items: center; gap: 18px;
+    }
+    .ui-head {
+      width: 100%; display: flex; align-items: center; justify-content: space-between;
+      padding-bottom: 10px; border-bottom: 1.5px solid rgba(232, 201, 142, 0.28);
+      font-size: 24px; font-weight: 800; color: #e8c98e;
+    }
+    .pill {
+      display: inline-flex; align-items: center; justify-content: center; gap: 12px;
+      padding: 13px 28px; border-radius: 18px;
+      background: rgba(9, 22, 45, 0.90); border: 2px solid rgba(232, 201, 142, 0.42);
+      font-size: 26px; font-weight: 800; color: #f4f7fb; white-space: nowrap;
+      box-shadow: 0 12px 28px rgba(2, 8, 22, 0.48);
+    }
+    .pill-crimson { background: #3b0f18; border-color: #F41C27; color: #FF3842; }
+    .pill-gold { background: #241e16; border-color: #e8c98e; color: #e8c98e; }
+    .pill-azure { background: #0b243b; border-color: #76c9ec; color: #76c9ec; }
+    .pill-mint { background: #09242d; border-color: #22c98a; color: #22c98a; }
+
+    /* Brand Chips */
+    .logo-row { display: flex; align-items: center; justify-content: center; gap: 16px; direction: ltr; unicode-bidi: isolate; }
+    .logo-chip {
+      display: inline-flex; align-items: center; justify-content: center; gap: 12px;
+      padding: 15px 26px; border-radius: 20px; background: #09162d;
+      border: 2px solid rgba(232, 201, 142, 0.45); opacity: 0.46; transform: scale(0.95);
+      box-shadow: 0 12px 28px rgba(2, 8, 22, 0.50);
+    }
+    .logo-label { font-family: 'Montserrat', sans-serif; font-size: 25px; font-weight: 800; color: #ffffff; }
+
+    /* Oversized Pointer Cursor */
+    .pointer-cursor {
+      position: absolute; width: 48px; height: 48px; z-index: 30; pointer-events: none;
+      filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.65)); opacity: 0;
+    }
+  </style>
+
+  <div id="root" data-composition-id="top-motion" data-width="1080" data-height="960">
+    <div class="bg-grid" data-layout-ignore="true"></div>
+    <div class="bg-glow" data-layout-ignore="true"></div>
+
+    <!-- Top Corner Brand & Step Indicator -->
+    <div class="top-bar" data-layout-ignore="true">
+      <div class="step-pill">
+        <span class="step-dot"></span>
+        <span id="tm-step-label" class="step-code">BRAND RULES</span>
+      </div>
+      <div class="top-brand">
+        <svg class="tk-mark" viewBox="0 0 100 100" fill="none">
+          <g transform="translate(-3.00, -1.00) scale(1.060)">
+            <path fill="#F41C27" d="M 17.12 21.64 A 2.60 2.60 0 0 1 19.68 19.50 L 61.89 19.50 A 2.60 2.60 0 0 1 64.45 22.56 L 62.85 31.52 A 2.40 2.40 0 0 1 60.49 33.50 L 53.76 33.50 A 1.40 1.40 0 0 0 52.37 34.76 L 51.63 41.88 A 2.00 2.00 0 0 1 50.31 43.56 L 38.36 47.79 A 2.00 2.00 0 0 1 35.70 45.78 L 36.37 35.42 A 1.80 1.80 0 0 0 34.58 33.50 L 18.11 33.50 A 2.60 2.60 0 0 1 15.55 30.44 Z M 31.69 75.07 A 2.20 2.20 0 0 1 33.31 73.44 L 44.69 70.67 A 2.20 2.20 0 0 1 47.37 73.22 L 44.96 86.05 A 3.00 3.00 0 0 1 42.01 88.50 L 32.30 88.50 A 3.00 3.00 0 0 1 29.38 84.81 Z M 11.642 56.384 A 56.000 56.000 0 0 0 71.859 32.664 A 4.198 4.198 0 0 1 78.826 37.349 A 66.400 66.400 0 0 1 9.762 64.411 A 4.123 4.123 0 0 1 11.642 56.384 Z M 79.16 9.64 A 0.90 0.90 0 0 1 80.84 9.64 L 82.73 14.46 A 1.40 1.40 0 0 0 83.95 15.35 L 89.12 15.66 A 0.90 0.90 0 0 1 89.64 17.25 L 85.64 20.54 A 1.40 1.40 0 0 0 85.17 21.97 L 86.48 26.99 A 0.90 0.90 0 0 1 85.12 27.97 L 80.75 25.18 A 1.40 1.40 0 0 0 79.25 25.18 L 74.88 27.97 A 0.90 0.90 0 0 1 73.52 26.99 L 74.83 21.97 A 1.40 1.40 0 0 0 74.36 20.54 L 70.36 17.25 A 0.90 0.90 0 0 1 70.88 15.66 L 76.05 15.35 A 1.40 1.40 0 0 0 77.27 14.46 Z"/>
+          </g>
+        </svg>
+        <span class="tk-word">TRICKCES</span>
+      </div>
+    </div>
+
+    <div class="motion-stage">
+      <!-- SCENE 0: Hook (0.00 -> 7.90) -->
+      <div id="ms-0" class="m-scene">
+        <div class="head-block">
+          <div class="kicker">تحذير قبل اختيار اسم مشروعك</div>
+          <div class="h-main">البراند <span id="m0-wrong" class="sem-crimson" data-layout-allow-overflow>الغلط</span> بيكلفك</div>
+          <div class="h-sub">سنين تصحيح وميزانية ضايعة!</div>
+        </div>
+        <div class="stage-body">
+          <div class="render-3d-wrap" data-layout-ignore="true">
+            <img id="m0-3d" src="assets/visuals/hourglass-gold-3d.jpg" alt="" />
+          </div>
+          <div class="ui-board">
+            <div class="ui-head"><span>مؤشر الخسارة</span><span class="mono" style="color:#FF3842;">COST ALERT</span></div>
+            <svg viewBox="0 0 460 120" width="100%" style="overflow:visible;">
+              <rect x="8" y="18" width="444" height="36" rx="18" fill="#09162d" stroke="rgba(232,201,142,0.3)" stroke-width="2"/>
+              <rect id="m0-bar" x="12" y="22" width="40" height="28" rx="14" fill="#F41C27"/>
+              <text x="230" y="96" text-anchor="middle" font-family="Cairo, sans-serif" font-weight="800" font-size="25" fill="#aab8cb">5 شروط تحمي مشروعك من البداية</text>
+            </svg>
+            <div style="display:flex;gap:12px;justify-content:center;">
+              <div id="m0-p1" class="pill pill-crimson">تسويق ضايع ✗</div>
+              <div id="m0-p2" class="pill pill-gold" style="opacity:0.35;">5 شروط ذكية ✓</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SCENE 1: 01 Memorable & TRICKCES Equation (7.90 -> 16.48) -->
+      <div id="ms-1" class="m-scene">
+        <div class="head-block">
+          <div class="kicker"><span>الشرط الأول</span><span class="kicker-en" style="color:#e8c98e;">01 · MEMORABLE</span></div>
+          <div class="h-main">اسم <span id="m1-stick" class="sem-gold" data-layout-allow-overflow>يعلّق</span> من أول مرة</div>
+          <div class="h-sub">وله قصة حقيقية وراءه!</div>
+        </div>
+        <div class="stage-body">
+          <div class="render-3d-wrap" data-layout-ignore="true">
+            <img id="m1-3d" src="assets/visuals/brand-brain-3d.jpg" alt="" />
+          </div>
+          <div class="ui-board">
+            <div class="ui-head"><span>معادلة الاسم الذكي</span><span class="mono" style="color:#e8c98e;">STORY</span></div>
+            <div class="logo-row" style="gap:10px;">
+              <div id="m1-trick" class="pill pill-gold mono" style="opacity:0.35;">TRICK</div>
+              <span style="font-size:28px;font-weight:900;color:#e8c98e;">+</span>
+              <div id="m1-ces" class="pill pill-azure mono" style="opacity:0.35;">SUC<span style="color:#FF3842;text-decoration:underline;">CES</span>S</div>
+            </div>
+            <div id="m1-res" class="logo-chip" style="background:#190915;border-color:#F41C27;padding:16px 32px;opacity:0.30;align-self:center;">
+              <svg class="tk-mark" viewBox="0 0 100 100" fill="none">
+                <g transform="translate(-3.00, -1.00) scale(1.060)">
+                  <path fill="#F41C27" d="M 17.12 21.64 A 2.60 2.60 0 0 1 19.68 19.50 L 61.89 19.50 A 2.60 2.60 0 0 1 64.45 22.56 L 62.85 31.52 A 2.40 2.40 0 0 1 60.49 33.50 L 53.76 33.50 A 1.40 1.40 0 0 0 52.37 34.76 L 51.63 41.88 A 2.00 2.00 0 0 1 50.31 43.56 L 38.36 47.79 A 2.00 2.00 0 0 1 35.70 45.78 L 36.37 35.42 A 1.80 1.80 0 0 0 34.58 33.50 L 18.11 33.50 A 2.60 2.60 0 0 1 15.55 30.44 Z M 31.69 75.07 A 2.20 2.20 0 0 1 33.31 73.44 L 44.69 70.67 A 2.20 2.20 0 0 1 47.37 73.22 L 44.96 86.05 A 3.00 3.00 0 0 1 42.01 88.50 L 32.30 88.50 A 3.00 3.00 0 0 1 29.38 84.81 Z M 11.642 56.384 A 56.000 56.000 0 0 0 71.859 32.664 A 4.198 4.198 0 0 1 78.826 37.349 A 66.400 66.400 0 0 1 9.762 64.411 A 4.123 4.123 0 0 1 11.642 56.384 Z M 79.16 9.64 A 0.90 0.90 0 0 1 80.84 9.64 L 82.73 14.46 A 1.40 1.40 0 0 0 83.95 15.35 L 89.12 15.66 A 0.90 0.90 0 0 1 89.64 17.25 L 85.64 20.54 A 1.40 1.40 0 0 0 85.17 21.97 L 86.48 26.99 A 0.90 0.90 0 0 1 85.12 27.97 L 80.75 25.18 A 1.40 1.40 0 0 0 79.25 25.18 L 74.88 27.97 A 0.90 0.90 0 0 1 73.52 26.99 L 74.83 21.97 A 1.40 1.40 0 0 0 74.36 20.54 L 70.36 17.25 A 0.90 0.90 0 0 1 70.88 15.66 L 76.05 15.35 A 1.40 1.40 0 0 0 77.27 14.46 Z"/>
+                </g>
+              </svg>
+              <span class="logo-label" style="font-size:28px;">TRICKCES</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SCENE 2: 02 Relevant (16.48 -> 21.64) -->
+      <div id="ms-2" class="m-scene">
+        <div class="head-block">
+          <div class="kicker"><span>الشرط الثاني</span><span class="kicker-en" style="color:#76c9ec;">02 · RELEVANT</span></div>
+          <div class="h-main">يعبّر عن <span id="m2-spec" class="sem-gold" style="border-color:#76c9ec;color:#76c9ec;background:#0b243b;" data-layout-allow-overflow>تخصصك</span> بوضوح</div>
+          <div class="h-sub">العميل يفهمك ويلقاك بسرعة!</div>
+        </div>
+        <div class="stage-body">
+          <div class="render-3d-wrap" data-layout-ignore="true">
+            <img id="m2-3d" src="assets/visuals/brand-spy-3d.jpg" alt="" />
+          </div>
+          <div class="ui-board">
+            <div class="ui-head"><span>محرك البحث والوضوح</span><span class="mono" style="color:#76c9ec;">SEARCH MATCH</span></div>
+            <div class="pill pill-azure" style="justify-content:space-between;width:100%;">
+              <span>تخصصك المباشر</span>
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#76c9ec" stroke-width="2.6"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            </div>
+            <svg viewBox="0 0 460 80" width="100%" style="overflow:visible;">
+              <path id="m2-wave" d="M 10 45 Q 80 10 150 45 T 290 45 T 450 45" fill="none" stroke="#22c98a" stroke-width="4" stroke-dasharray="500" stroke-dashoffset="500" stroke-linecap="round"/>
+            </svg>
+            <div id="m2-hit" class="pill pill-mint" style="opacity:0.30;align-self:center;">وصول أسرع للعميل ✓</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SCENE 3: 03 Short & Official Logos Nike / Uber / Zain (21.64 -> 27.28) -->
+      <div id="ms-3" class="m-scene">
+        <div class="head-block">
+          <div class="kicker"><span>الشرط الثالث</span><span class="kicker-en" style="color:#e8c98e;">03 · SHORT &amp; EASY</span></div>
+          <div class="h-main">يكون <span id="m3-short" class="sem-crimson" data-layout-allow-overflow>قصير</span> وسهل النطق</div>
+          <div class="h-sub">خفيف على اللسان وأي حد يكتبه صح!</div>
+        </div>
+        <div class="stage-body">
+          <div class="render-3d-wrap" data-layout-ignore="true">
+            <img id="m3-3d" src="assets/visuals/studio-audio-3d.jpg" alt="" />
+          </div>
+          <div class="ui-board">
+            <div class="ui-head"><span>أمثلة عالمية من 4 حروف</span><span class="mono" style="color:#e8c98e;">4 LETTERS</span></div>
+            <div class="logo-row" style="flex-wrap:wrap;gap:14px;">
+              <div id="m3-nike" class="logo-chip" style="background:#111111;border-color:rgba(255,255,255,0.5);">
+                <svg width="42" height="20" viewBox="0 0 64 24" fill="none"><path fill="#FFFFFF" d="M16.6 22.8c-4.2 0-7.4-1.5-9.2-4.2-1.4-2.1-1.5-5.1-.3-8.4.8-2.2 2.4-4.7 4.7-7.4-.9 2.6-1.1 4.9-.4 6.7 1.1 2.9 4.2 4.3 8.8 3.9 2.4-.2 5.4-.9 9-2.1L63.5 1.2 23.6 18.9c-2.6 1.1-4.9 1.9-7 3.9z"/></svg>
+                <span class="logo-label">NIKE</span>
+              </div>
+              <div id="m3-uber" class="logo-chip" style="background:#000000;border-color:rgba(255,255,255,0.55);">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none"><rect x="1" y="1" width="22" height="22" rx="5" fill="#000" stroke="#FFF" stroke-width="1.6"/><path d="M7.5 6.8v6.1c0 2.5 1.8 4.3 4.5 4.3s4.5-1.8 4.5-4.3V6.8h-2.2v6c0 1.4-.9 2.4-2.3 2.4s-2.3-1-2.3-2.4v-6H7.5z" fill="#FFF"/></svg>
+                <span class="logo-label">Uber</span>
+              </div>
+              <div id="m3-zain" class="logo-chip" style="background:#1c0b24;border-color:#00A88F;">
+                <svg width="28" height="28" viewBox="0 0 32 32" fill="none"><circle cx="16" cy="16" r="14" fill="#8B2D89"/><path d="M8 14c3-5 11-6 15-1-3-1-8 0-11 4-2 3-1 6 3 7-5 1-9-4-7-10z" fill="#00A88F"/><circle cx="21" cy="12" r="2.6" fill="#E91E8C"/></svg>
+                <span class="logo-label">Zain</span>
+              </div>
+            </div>
+            <div id="m3-ok" class="pill pill-mint" style="opacity:0.48;align-self:center;">يتنطق ويتكتب صح ✓</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SCENE 4: 04 Protective — Egypt & Official WIPO Logo (27.28 -> 35.36) -->
+      <div id="ms-4" class="m-scene">
+        <div class="head-block">
+          <div class="kicker"><span>الشرط الرابع والأهم</span><span class="kicker-en" style="color:#F41C27;">04 · PROTECTIVE</span></div>
+          <div class="h-main">افحص حقوق الملكية <span style="color:#e8c98e;">الأول</span></div>
+          <div class="h-sub">الدومين بيتعوّض… الاسم المسجّل <span id="m4-no" class="sem-crimson" data-layout-allow-overflow>لأ!</span></div>
+        </div>
+        <div class="stage-body">
+          <div class="render-3d-wrap" data-layout-ignore="true">
+            <img id="m4-3d" src="assets/visuals/vault-padlock-3d.jpg" alt="" />
+          </div>
+          <div class="ui-board">
+            <div class="ui-head"><span>فحص العلامات التجارية</span><span class="mono" style="color:#F41C27;">TRADEMARK ™</span></div>
+            <div style="display:flex;gap:14px;justify-content:center;flex-wrap:wrap;">
+              <div id="m4-egypt" class="pill pill-gold" style="opacity:0.35;">مصر · العلامات التجارية</div>
+              <div id="m4-wipo" class="logo-chip" style="background:#072247;border-color:#0072CE;">
+                <svg width="30" height="30" viewBox="0 0 32 32" fill="none"><circle cx="16" cy="16" r="13.5" fill="#0072CE" stroke="#76C9EC" stroke-width="1.4"/><path d="M8 21c0-5 3.6-9 8-9s8 4 8 9M11 21c0-3.2 2.2-5.8 5-5.8s5 2.6 5 5.8M16 7v5M6 21h20" stroke="#FFF" stroke-width="1.8" stroke-linecap="round"/></svg>
+                <span class="logo-label" style="color:#76c9ec;">WIPO</span>
+              </div>
+            </div>
+            <div id="m4-lock" class="pill pill-crimson" style="opacity:0.50;align-self:center;">الاسم المسجّل محظور ✗</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SCENE 5: 05 Domain & Social (35.36 -> 44.12) -->
+      <div id="ms-5" class="m-scene">
+        <div class="head-block">
+          <div class="kicker"><span>الشرط الخامس</span><span class="kicker-en" style="color:#76c9ec;">05 · DOMAIN &amp; SOCIAL</span></div>
+          <div class="h-main">احجز <span class="sem-gold" style="border-color:#76c9ec;color:#76c9ec;background:#0b243b;">الدومين</span> والسوشيال</div>
+          <div class="h-sub">افحصه في ثانية على موقعنا!</div>
+        </div>
+        <div class="stage-body">
+          <div class="render-3d-wrap" data-layout-ignore="true">
+            <img id="m5-3d" src="assets/visuals/ai-neural-core-3d.jpg" alt="" />
+          </div>
+          <div class="ui-board">
+            <div class="ui-head"><span>فحص التوافر الفوري</span><span class="mono" style="color:#22c98a;">AVAILABLE</span></div>
+            <div class="logo-row" style="gap:12px;">
+              <div id="m5-com" class="pill pill-gold mono" style="opacity:0.35;">.com</div>
+              <div id="m5-ai" class="pill pill-azure mono" style="opacity:0.35;">.ai</div>
+              <div id="m5-io" class="pill pill-mint mono" style="opacity:0.35;">.io</div>
+            </div>
+            <div id="m5-check" class="pill pill-mint" style="opacity:0.30;align-self:center;"><span class="mono">TRICKCES.COM</span> · فحص سريع ✓</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SCENE 6: CTA Free Guide (44.12 -> 48.40) -->
+      <div id="ms-6" class="m-scene">
+        <div class="head-block">
+          <div class="kicker">هدية مجانية لأصحاب المشاريع</div>
+          <div class="h-main">كتيّب مجاني بـ <span class="sem-gold">4 شروط</span> زيادة</div>
+          <div class="h-sub">هيوصلك فوراً في رسالة!</div>
+        </div>
+        <div class="stage-body">
+          <div class="render-3d-wrap" data-layout-ignore="true">
+            <img id="m6-3d" src="assets/visuals/cta-dm-3d.jpg" alt="" />
+          </div>
+          <div class="ui-board" style="border-color:rgba(244,28,39,0.68);position:relative;">
+            <div class="ui-head"><span>التعليقات</span><span class="mono" style="color:#FF3842;">COMMENT CTA</span></div>
+            <div class="pill" style="justify-content:space-between;width:100%;background:#061125;">
+              <span style="color:#aab8cb;">اكتب كلمة السر:</span>
+              <span id="m6-word" class="mono" style="color:#FF3842;font-family:'Cairo';font-weight:900;font-size:30px;">«براند»</span>
+            </div>
+            <div id="m6-btn" class="pill pill-crimson" style="background:#F41C27;color:#ffffff;align-self:center;">إرسال الكتيّب الآن ↗</div>
+            <svg id="m6-cursor" class="pointer-cursor" viewBox="0 0 32 32" fill="none" style="left:60px;top:160px;">
+              <path d="M7 4l18 11-8 2-4 8z" fill="#FFFFFF" stroke="#061125" stroke-width="2.4" stroke-linejoin="round"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+
+    // Velocity-matched Cut-the-Curve Seams inside Top Motion Stage
+    function seamSlideLeft(outSel, inSel, tCut) {
+      tl.to(outSel, { x: -280, duration: 0.24, ease: "power4.in" }, tCut - 0.24);
+      tl.to(outSel, { filter: "blur(10px)", opacity: 0, duration: 0.16, ease: "none" }, tCut - 0.18);
+      tl.set(outSel, { visibility: "hidden", x: 0, filter: "blur(0px)" }, tCut);
+
+      tl.set(inSel, { visibility: "visible", x: 280, y: 0, scale: 1, filter: "blur(10px)", opacity: 0.35 }, tCut);
+      tl.to(inSel, { x: 0, filter: "blur(0px)", opacity: 1, duration: 0.30, ease: "power4.out" }, tCut);
+    }
+
+    function seamSlideUp(outSel, inSel, tCut) {
+      tl.to(outSel, { y: -220, duration: 0.24, ease: "power4.in" }, tCut - 0.24);
+      tl.to(outSel, { filter: "blur(10px)", opacity: 0, duration: 0.16, ease: "none" }, tCut - 0.18);
+      tl.set(outSel, { visibility: "hidden", y: 0, filter: "blur(0px)" }, tCut);
+
+      tl.set(inSel, { visibility: "visible", x: 0, y: 220, scale: 1, filter: "blur(10px)", opacity: 0.35 }, tCut);
+      tl.to(inSel, { y: 0, filter: "blur(0px)", opacity: 1, duration: 0.30, ease: "power4.out" }, tCut);
+    }
+
+    function seamZoomThrough(outSel, inSel, tCut) {
+      tl.to(outSel, { scale: 1.20, filter: "blur(12px)", duration: 0.22, ease: "power3.in" }, tCut - 0.22);
+      tl.to(outSel, { opacity: 0, duration: 0.14, ease: "none" }, tCut - 0.14);
+      tl.set(outSel, { visibility: "hidden", scale: 1, filter: "blur(0px)" }, tCut);
+
+      tl.set(inSel, { visibility: "visible", x: 0, y: 0, scale: 0.78, filter: "blur(12px)", opacity: 0.25 }, tCut);
+      tl.to(inSel, { scale: 1, filter: "blur(0px)", opacity: 1, duration: 0.34, ease: "expo.out" }, tCut);
+    }
+
+    function seamRackFocus(outSel, inSel, tCut) {
+      tl.to(outSel, { scale: 1.06, filter: "blur(14px)", duration: 0.20, ease: "power2.in" }, tCut - 0.20);
+      tl.set(outSel, { visibility: "hidden", opacity: 0, scale: 1, filter: "blur(0px)" }, tCut);
+
+      tl.set(inSel, { visibility: "visible", x: 0, y: 0, scale: 1.06, filter: "blur(14px)", opacity: 1 }, tCut);
+      tl.to(inSel, { scale: 1, filter: "blur(0px)", duration: 0.26, ease: "power2.out" }, tCut);
+    }
+
+    function seamInversePayoff(outSel, inSel, tCut) {
+      tl.to(outSel, { scale: 0.80, y: -90, filter: "blur(12px)", duration: 0.22, ease: "power3.in" }, tCut - 0.22);
+      tl.to(outSel, { opacity: 0, duration: 0.14, ease: "none" }, tCut - 0.14);
+      tl.set(outSel, { visibility: "hidden", scale: 1, y: 0, filter: "blur(0px)" }, tCut);
+
+      tl.set(inSel, { visibility: "visible", x: 0, y: 120, scale: 1.20, filter: "blur(12px)", opacity: 0.25 }, tCut);
+      tl.to(inSel, { scale: 1, y: 0, filter: "blur(0px)", opacity: 1, duration: 0.36, ease: "expo.out" }, tCut);
+    }
+
+    const STEPS = [
+      [0.00, "BRAND RULES"], [7.88, "RULE 01 / 05"], [16.48, "RULE 02 / 05"],
+      [21.68, "RULE 03 / 05"], [27.26, "RULE 04 / 05"], [35.36, "RULE 05 / 05"], [44.10, "FREE GUIDE"]
+    ];
+    for (const [ts, txt] of STEPS) tl.set("#tm-step-label", { textContent: txt }, ts);
+
+    // Beat 0 (0.00 -> 7.88)
+    tl.set("#ms-0", { visibility: "visible", opacity: 1 }, 0.00);
+    tl.fromTo("#m0-3d", { scale: 0.90, y: 24 }, { scale: 1, y: 0, duration: 0.55, ease: "power3.out" }, 0.05);
+    tl.fromTo("#m0-wrong", { scale: 1 }, { scale: 1.16, duration: 0.22, ease: "back.out(1.7)" }, 0.72);
+    tl.to("#m0-wrong", { scale: 1, duration: 0.20 }, 0.94);
+    tl.to("#m0-bar", { attr: { width: 420 }, duration: 1.8, ease: "power2.out" }, 1.10);
+    tl.to("#m0-p2", { opacity: 1, scale: 1.06, duration: 0.26, ease: "back.out(1.6)" }, 4.76);
+    tl.to("#m0-p2", { scale: 1, duration: 0.16 }, 5.02);
+
+    // Beat 1: Slide Left (7.88 -> 16.48)
+    seamSlideLeft("#ms-0", "#ms-1", 7.88);
+    tl.fromTo("#m1-stick", { scale: 1 }, { scale: 1.18, duration: 0.24, ease: "back.out(1.7)" }, 11.06);
+    tl.to("#m1-stick", { scale: 1, duration: 0.20 }, 11.30);
+    tl.to("#m1-res", { opacity: 1, scale: 1.06, duration: 0.28, ease: "back.out(1.7)" }, 13.06);
+    tl.to("#m1-res", { scale: 1, duration: 0.18 }, 13.34);
+    tl.to("#m1-trick", { opacity: 1, scale: 1.05, duration: 0.22 }, 14.26);
+    tl.to("#m1-trick", { scale: 1, duration: 0.14 }, 14.48);
+    tl.to("#m1-ces", { opacity: 1, scale: 1.05, duration: 0.22 }, 14.92);
+    tl.to("#m1-ces", { scale: 1, duration: 0.14 }, 15.14);
+
+    // Beat 2: Slide Up (16.48 -> 21.68)
+    seamSlideUp("#ms-1", "#ms-2", 16.48);
+    tl.to("#m2-wave", { strokeDashoffset: 0, duration: 1.1, ease: "power2.out" }, 19.00);
+    tl.to("#m2-hit", { opacity: 1, scale: 1.05, duration: 0.26, ease: "back.out(1.6)" }, 20.76);
+    tl.to("#m2-hit", { scale: 1, duration: 0.16 }, 21.02);
+
+    // Beat 3: Zoom-Through (21.68 -> 27.26)
+    seamZoomThrough("#ms-2", "#ms-3", 21.68);
+    tl.fromTo("#m3-short", { scaleX: 1.24 }, { scaleX: 0.94, duration: 0.24, ease: "power4.inOut" }, 22.76);
+    tl.to("#m3-short", { scaleX: 1, duration: 0.16 }, 23.00);
+    tl.to("#m3-nike", { opacity: 1, scale: 1.06, duration: 0.24, ease: "back.out(1.7)" }, 24.36);
+    tl.to("#m3-nike", { scale: 1, duration: 0.16 }, 24.60);
+    tl.to("#m3-uber", { opacity: 1, scale: 1.06, duration: 0.24, ease: "back.out(1.7)" }, 24.84);
+    tl.to("#m3-uber", { scale: 1, duration: 0.16 }, 25.08);
+    tl.to("#m3-zain", { opacity: 1, scale: 1.06, duration: 0.24, ease: "back.out(1.7)" }, 25.44);
+    tl.to("#m3-zain", { scale: 1, duration: 0.16 }, 25.68);
+    tl.to("#m3-ok", { opacity: 1, scale: 1.04, duration: 0.24 }, 26.66);
+
+    // Beat 4: Slide Left (27.26 -> 35.36)
+    seamSlideLeft("#ms-3", "#ms-4", 27.26);
+    tl.to("#m4-egypt", { opacity: 1, scale: 1.04, duration: 0.24 }, 30.58);
+    tl.to("#m4-wipo", { opacity: 1, scale: 1.06, duration: 0.26, ease: "back.out(1.7)" }, 31.16);
+    tl.to("#m4-wipo", { scale: 1, duration: 0.16 }, 31.42);
+    tl.to("#m4-lock", { opacity: 1, scale: 1.06, duration: 0.22 }, 34.40);
+    tl.fromTo("#m4-no", { scale: 1 }, { scale: 1.32, duration: 0.20, ease: "back.out(1.8)" }, 34.94);
+    tl.to("#m4-no", { scale: 1, duration: 0.20 }, 35.14);
+
+    // Beat 5: Rack-Focus Blur-Cut (35.36 -> 44.10)
+    seamRackFocus("#ms-4", "#ms-5", 35.36);
+    tl.to("#m5-com", { opacity: 1, scale: 1.06, duration: 0.22, ease: "back.out(1.6)" }, 38.50);
+    tl.to("#m5-com", { scale: 1, duration: 0.14 }, 38.72);
+    tl.to("#m5-ai", { opacity: 1, scale: 1.06, duration: 0.22, ease: "back.out(1.6)" }, 39.34);
+    tl.to("#m5-ai", { scale: 1, duration: 0.14 }, 39.56);
+    tl.to("#m5-io", { opacity: 1, scale: 1.06, duration: 0.22, ease: "back.out(1.6)" }, 39.80);
+    tl.to("#m5-io", { scale: 1, duration: 0.14 }, 40.02);
+    tl.to("#m5-check", { opacity: 1, scale: 1.05, duration: 0.26, ease: "back.out(1.6)" }, 42.58);
+    tl.to("#m5-check", { scale: 1, duration: 0.14 }, 42.84);
+
+    // Beat 6: Inverse Zoom + Slide Up Payoff (44.10 -> 48.40)
+    seamInversePayoff("#ms-5", "#ms-6", 44.10);
+    tl.fromTo("#m6-cursor", { opacity: 0, x: 180, y: 90 }, { opacity: 1, x: 110, y: 8, duration: 0.48, ease: "power3.out" }, 46.60);
+    tl.to("#m6-cursor", { scale: 0.84, duration: 0.09 }, 47.18);
+    tl.to("#m6-cursor", { scale: 1.0, duration: 0.14 }, 47.27);
+    tl.fromTo("#m6-btn", { scale: 1 }, { scale: 1.09, duration: 0.20, ease: "back.out(1.8)" }, 47.20);
+    tl.to("#m6-btn", { scale: 1, duration: 0.18 }, 47.40);
+
+    window.__timelines = window.__timelines || {};
+    window.__timelines["top-motion"] = tl;
+  </script>
+</template>

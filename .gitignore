@@ -1,0 +1,19 @@
+# Python virtual environments & caches
+.voicetut-venv/
+.venv/
+__pycache__/
+*.py[cod]
+
+# Node / HyperFrames caches & temp renders
+node_modules/
+.hyperframes/
+.transcode-cache/
+renders/.trickces_raw_render.hf-transaction-*
+*/renders/.trickces_raw_render.hf-transaction-*
+
+# Secrets & OS junk
+.env
+.env.*
+Thumbs.db
+.DS_Store
+*.tmp

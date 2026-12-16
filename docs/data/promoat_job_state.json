@@ -1,0 +1,29 @@
+{
+  "workflow_id": "partner_h3t_0a9925fa759481c9ca2366fb05fd68a5",
+  "idempotency_key": "23a5306c-4464-4e9f-b0a3-e30db8098642",
+  "final": {
+    "workflow_id": "partner_h3t_0a9925fa759481c9ca2366fb05fd68a5",
+    "status": "completed",
+    "error_message": null,
+    "credits_estimated": 149,
+    "credits_actual": 132,
+    "credits_consumed": 132,
+    "image_url": null,
+    "video_url": "https://pub-69e7ff4e5e7741d78df6928bffdd75ee.r2.dev/partner/2a3f4470-849e-489c-acf2-c0c8f9a2bfce/videos/2026-12-12/partner_h3t_0a9925fa759481c9ca2366fb05fd68a5/video.mp4",
+    "result": {
+      "video_url": "https://pub-69e7ff4e5e7741d78df6928bffdd75ee.r2.dev/partner/2a3f4470-849e-489c-acf2-c0c8f9a2bfce/videos/2026-12-12/partner_h3t_0a9925fa759481c9ca2366fb05fd68a5/video.mp4",
+      "asset_id": "f79ac88f-35c8-476f-9f1f-d00391a9aa32",
+      "poster_url": "https://pub-69e7ff4e5e7741d78df6928bffdd75ee.r2.dev/partner/2a3f4470-849e-489c-acf2-c0c8f9a2bfce/posters/2026-12-12/partner_h3t_0a9925fa759481c9ca2366fb05fd68a5/poster.jpg",
+      "editable": true,
+      "scenes_url": "/api/partner/v1/videos/partner_h3t_0a9925fa759481c9ca2366fb05fd68a5/scenes"
+    },
+    "job_type": "talking_head_video",
+    "phase": "completed",
+    "progress": 100,
+    "poster_url": "https://pub-69e7ff4e5e7741d78df6928bffdd75ee.r2.dev/partner/2a3f4470-849e-489c-acf2-c0c8f9a2bfce/posters/2026-12-12/partner_h3t_0a9925fa759481c9ca2366fb05fd68a5/poster.jpg",
+    "source_workflow_id": null,
+    "error_code": null,
+    "queued_at": "2026-12-12T22:29:36.19+00:00",
+    "completed_at": "2026-12-12T22:33:24.807+00:00"
+  }
+}

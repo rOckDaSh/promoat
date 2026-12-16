@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920" />
+  <style>
+    @font-face { font-family: 'Cairo'; src: url('assets/fonts/Cairo-Variable.ttf') format('truetype'); font-weight: 300 900; font-style: normal; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body, #root {
+      width: 1080px; height: 1920px; overflow: hidden;
+      background: #060203; color: #ffffff;
+      font-family: 'Cairo', sans-serif; direction: rtl;
+    }
+    #root { position: relative; }
+    .hero-photo {
+      position: absolute; inset: 0; width: 1080px; height: 1920px;
+      object-fit: cover; z-index: 1;
+    }
+    .scrim-top {
+      position: absolute; top: 0; left: 0; right: 0; height: 260px; z-index: 2;
+      background: linear-gradient(180deg, rgba(40, 4, 8, 0.78) 0%, rgba(6, 2, 3, 0) 100%);
+    }
+    .scrim-bot {
+      position: absolute; bottom: 0; left: 0; right: 0; height: 1040px; z-index: 2;
+      background:
+        radial-gradient(ellipse 92% 68% at 50% 82%, rgba(128, 10, 18, 0.56) 0%, rgba(6, 2, 3, 0) 70%),
+        linear-gradient(0deg, rgba(6, 2, 3, 0.96) 0%, rgba(16, 4, 6, 0.84) 56%, rgba(6, 2, 3, 0) 100%);
+    }
+    .top-bar {
+      position: absolute; top: 158px; left: 68px; right: 68px;
+      display: flex; justify-content: space-between; align-items: center; z-index: 10;
+    }
+    .brand-pill {
+      display: inline-flex; align-items: center; gap: 12px;
+      padding: 12px 28px; border-radius: 999px;
+      background: rgba(16, 4, 6, 0.90); border: 2px solid rgba(245, 166, 35, 0.58);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+      direction: ltr; unicode-bidi: isolate;
+    }
+    .brand-word {
+      font-family: 'Segoe UI', 'Cairo', sans-serif; font-size: 23px; font-weight: 900;
+      letter-spacing: 0.16em; color: #ffffff;
+    }
+    .tag-pill {
+      display: inline-flex; align-items: center; gap: 10px;
+      padding: 12px 28px; border-radius: 999px;
+      background: #D81E2B; color: #ffffff;
+      font-size: 22px; font-weight: 900;
+      box-shadow: 0 10px 28px rgba(216, 30, 43, 0.55);
+    }
+    #brand-rail-left {
+      position: absolute; left: 26px; top: 50%; transform: translateY(-50%);
+      writing-mode: vertical-rl; text-orientation: mixed; direction: ltr;
+      font-family: 'Consolas', monospace; font-size: 22px; font-weight: 700; letter-spacing: 0.20em;
+      color: rgba(245, 166, 35, 0.92); text-shadow: 0 2px 12px rgba(0, 0, 0, 0.95);
+      z-index: 10; white-space: nowrap; display: inline-flex; align-items: center; gap: 16px;
+    }
+    #brand-rail-left::before, #brand-rail-left::after {
+      content: ''; display: block; width: 2.5px; height: 44px;
+      background: linear-gradient(180deg, transparent, #D81E2B, transparent); border-radius: 99px;
+    }
+    .cover-panel {
+      position: absolute; left: 80px; right: 80px; bottom: 205px; z-index: 10;
+      display: flex; flex-direction: column; align-items: center; text-align: center; gap: 22px;
+      padding: 36px 40px; border-radius: 34px;
+      background: radial-gradient(ellipse at 50% 0%, rgba(102, 10, 18, 0.55), rgba(10, 3, 4, 0.94));
+      border: 2px solid rgba(245, 166, 35, 0.55);
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.80);
+    }
+    .kicker {
+      padding: 8px 28px; border-radius: 999px;
+      background: rgba(245, 166, 35, 0.14); border: 1.5px solid rgba(245, 166, 35, 0.48);
+      font-size: 28px; font-weight: 800; color: #F5A623;
+    }
+    .title-main {
+      font-size: 72px; font-weight: 900; line-height: 1.24; color: #F5A623;
+      text-shadow: 0 4px 20px rgba(0, 0, 0, 0.78);
+    }
+    .hl-white { color: #ffffff; }
+    .hl-red {
+      display: inline-block; padding: 4px 26px 8px; margin: 0 8px;
+      border-radius: 18px; background: #D81E2B; color: #ffffff; line-height: 1.18;
+    }
+    .title-sub {
+      font-size: 36px; font-weight: 700; color: #ffffff; line-height: 1.35;
+    }
+    .chips-row {
+      display: flex; align-items: center; justify-content: center; gap: 14px; flex-wrap: wrap;
+      direction: ltr; unicode-bidi: isolate;
+    }
+    .chip {
+      padding: 10px 22px; border-radius: 14px;
+      background: #140508; border: 1.5px solid rgba(245, 166, 35, 0.40);
+      font-family: 'Consolas', monospace; font-size: 20px; font-weight: 800; color: #F5A623;
+    }
+    .code-tag {
+      position: absolute; right: 48px; bottom: 132px; z-index: 10;
+      font-family: 'Consolas', monospace; font-size: 34px; font-weight: 800;
+      color: rgba(255, 255, 255, 0.22); direction: ltr;
+    }
+  </style>
+</head>
+<body>
+  <div id="root">
+    <img class="hero-photo" src="assets/cover-hero.jpg" alt="" />
+    <div class="scrim-top"></div>
+    <div class="scrim-bot"></div>
+    <div class="top-bar">
+      <div class="tag-pill">دليل البراند</div>
+      <div class="brand-pill">
+        <svg width="34" height="34" viewBox="0 0 100 100" fill="none">
+          <path d="M18 16 H56 C76 16 86 28 86 48 C86 68 74 80 54 80 H46" stroke="#D81E2B" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M16 32 H54 C64 32 70 38 70 47 C70 56 64 62 54 62 H28 L66 90" stroke="#FFFFFF" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span class="brand-word">ROCKDASH</span>
+      </div>
+    </div>
+    <div id="brand-rail-left">WWW.ROCKDASH.COM</div>
+    <div class="code-tag">&lt;/&gt;</div>
+    <div class="cover-panel">
+      <div class="kicker">قبل ما تختار اسم مشروعك</div>
+      <div class="title-main"><span class="hl-red">5 شروط</span> تحمي <span class="hl-white">اسم البراند</span></div>
+      <div class="title-sub">الدومين بيتعوّض… لكن الاسم المسجّل لأ!</div>
+      <div class="chips-row">
+        <span class="chip">01 MEMORABLE</span>
+        <span class="chip">02 RELEVANT</span>
+        <span class="chip">03 SHORT</span>
+        <span class="chip">04 WIPO</span>
+        <span class="chip">05 .COM / .AI</span>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

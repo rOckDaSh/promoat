@@ -1,0 +1,348 @@
+<template>
+  <style>
+    @font-face { font-family: 'Cairo'; src: url('assets/fonts/Cairo-Variable.ttf') format('truetype'); font-weight: 300 900; font-style: normal; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    #root {
+      position: absolute; inset: 0; background: transparent; color: #f4f7fb;
+      font-family: 'Cairo', sans-serif; direction: rtl; overflow: hidden; pointer-events: none;
+    }
+
+    /* Top bar cleanly above speaker's head (y < 130px) */
+    .top-bar {
+      position: absolute; top: 52px; left: 68px; right: 68px;
+      display: flex; justify-content: space-between; align-items: center; z-index: 20;
+    }
+    .top-brand {
+      display: inline-flex; align-items: center; gap: 12px;
+      padding: 10px 26px; border-radius: 999px;
+      background: rgba(6, 17, 37, 0.80); backdrop-filter: blur(14px);
+      border: 1.5px solid rgba(232, 201, 142, 0.45);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.40);
+      direction: ltr; unicode-bidi: isolate;
+    }
+    .tk-mark { width: 32px; height: 32px; display: block; flex-shrink: 0; }
+    .tk-word {
+      font-family: 'Montserrat', 'Cairo', sans-serif; font-size: 21px; font-weight: 800;
+      letter-spacing: 0.16em; color: #ffffff; white-space: nowrap;
+    }
+    .step-pill {
+      display: inline-flex; align-items: center; gap: 10px;
+      padding: 10px 26px; border-radius: 999px;
+      background: rgba(11, 29, 58, 0.84); backdrop-filter: blur(14px);
+      border: 1.5px solid rgba(232, 201, 142, 0.48);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.40);
+      direction: ltr; unicode-bidi: isolate;
+    }
+    .step-dot { width: 10px; height: 10px; border-radius: 50%; background: #F41C27; box-shadow: 0 0 12px #F41C27; }
+    .step-code {
+      font-family: 'JetBrains Mono', monospace; font-size: 22px; font-weight: 800;
+      color: #e8c98e; letter-spacing: 0.08em; white-space: nowrap;
+    }
+
+    /* ONE dedicated fixed Logo & Visual Callout Spot (y: 1120..1308, strictly below face & above captions) */
+    .logo-dock-wrap {
+      position: absolute; top: 1120px; left: 90px; width: 900px; height: 192px;
+      display: flex; align-items: center; justify-content: center; z-index: 15;
+    }
+    .dock-card {
+      position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+      min-width: 580px; max-width: 860px; padding: 20px 34px; border-radius: 28px;
+      background: rgba(11, 29, 58, 0.86); backdrop-filter: blur(18px);
+      border: 1.8px solid rgba(232, 201, 142, 0.50);
+      box-shadow: 0 22px 54px rgba(2, 8, 22, 0.65);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+      opacity: 0; visibility: hidden; will-change: transform, opacity, filter;
+    }
+    .dock-header {
+      display: flex; align-items: center; justify-content: center; gap: 12px;
+      font-size: 26px; font-weight: 900; color: #e8c98e; white-space: nowrap; direction: rtl;
+    }
+    .dock-header-en { direction: ltr; unicode-bidi: isolate; display: inline-block; }
+    .dock-row {
+      display: flex; align-items: center; justify-content: center; gap: 18px; flex-wrap: nowrap;
+      direction: ltr; unicode-bidi: isolate;
+    }
+    .dock-row-rtl {
+      display: flex; align-items: center; justify-content: center; gap: 18px; flex-wrap: nowrap;
+      direction: rtl;
+    }
+
+    /* Pills & Logo Chips (guaranteed >= 24px horizontal, >= 8px vertical padding) */
+    .badge-pill {
+      display: inline-flex; align-items: center; justify-content: center; gap: 12px;
+      padding: 12px 28px; border-radius: 18px;
+      background: #09162d; border: 1.8px solid rgba(232, 201, 142, 0.42);
+      font-size: 26px; font-weight: 800; color: #f4f7fb; white-space: nowrap;
+    }
+    .badge-crimson { background: #3b0f18; border-color: #F41C27; color: #FF3842; }
+    .badge-gold { background: #241e16; border-color: #e8c98e; color: #e8c98e; }
+    .badge-azure { background: #0b243b; border-color: #76c9ec; color: #76c9ec; }
+    .badge-mint { background: #09242d; border-color: #22c98a; color: #22c98a; }
+    .mono { font-family: 'JetBrains Mono', monospace; direction: ltr; unicode-bidi: isolate; }
+
+    /* Brand Logo Chips */
+    .logo-chip {
+      display: inline-flex; align-items: center; justify-content: center; gap: 12px;
+      padding: 12px 26px; border-radius: 18px;
+      background: #09162d; border: 1.8px solid rgba(232, 201, 142, 0.40);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.42);
+      opacity: 0.44; transform: scale(0.94);
+    }
+    .logo-nike { background: #111111; border-color: rgba(255, 255, 255, 0.45); }
+    .logo-uber { background: #000000; border-color: rgba(255, 255, 255, 0.55); }
+    .logo-zain { background: #1c0b24; border-color: #00A88F; }
+    .logo-wipo { background: #072247; border-color: #0072CE; }
+    .logo-trickces { background: #190915; border-color: #F41C27; opacity: 1; transform: scale(1); }
+    .logo-label {
+      font-family: 'Montserrat', 'Cairo', sans-serif; font-size: 24px; font-weight: 800;
+      color: #ffffff; letter-spacing: 0.04em; white-space: nowrap;
+    }
+  </style>
+
+  <div id="root" data-composition-id="overlays" data-width="1080" data-height="1920">
+    <!-- Top Corner Brand & Step Counter (strictly above speaker head) -->
+    <div class="top-bar" data-layout-ignore="true">
+      <div class="step-pill">
+        <span class="step-dot"></span>
+        <span id="ov-step-label" class="step-code">BRANDING</span>
+      </div>
+      <div class="top-brand">
+        <svg class="tk-mark" viewBox="0 0 100 100" fill="none" aria-hidden="true">
+          <g transform="translate(-3.00, -1.00) scale(1.060)">
+            <path fill="#F41C27" d="M 17.12 21.64 A 2.60 2.60 0 0 1 19.68 19.50 L 61.89 19.50 A 2.60 2.60 0 0 1 64.45 22.56 L 62.85 31.52 A 2.40 2.40 0 0 1 60.49 33.50 L 53.76 33.50 A 1.40 1.40 0 0 0 52.37 34.76 L 51.63 41.88 A 2.00 2.00 0 0 1 50.31 43.56 L 38.36 47.79 A 2.00 2.00 0 0 1 35.70 45.78 L 36.37 35.42 A 1.80 1.80 0 0 0 34.58 33.50 L 18.11 33.50 A 2.60 2.60 0 0 1 15.55 30.44 Z M 31.69 75.07 A 2.20 2.20 0 0 1 33.31 73.44 L 44.69 70.67 A 2.20 2.20 0 0 1 47.37 73.22 L 44.96 86.05 A 3.00 3.00 0 0 1 42.01 88.50 L 32.30 88.50 A 3.00 3.00 0 0 1 29.38 84.81 Z M 11.642 56.384 A 56.000 56.000 0 0 0 71.859 32.664 A 4.198 4.198 0 0 1 78.826 37.349 A 66.400 66.400 0 0 1 9.762 64.411 A 4.123 4.123 0 0 1 11.642 56.384 Z M 79.16 9.64 A 0.90 0.90 0 0 1 80.84 9.64 L 82.73 14.46 A 1.40 1.40 0 0 0 83.95 15.35 L 89.12 15.66 A 0.90 0.90 0 0 1 89.64 17.25 L 85.64 20.54 A 1.40 1.40 0 0 0 85.17 21.97 L 86.48 26.99 A 0.90 0.90 0 0 1 85.12 27.97 L 80.75 25.18 A 1.40 1.40 0 0 0 79.25 25.18 L 74.88 27.97 A 0.90 0.90 0 0 1 73.52 26.99 L 74.83 21.97 A 1.40 1.40 0 0 0 74.36 20.54 L 70.36 17.25 A 0.90 0.90 0 0 1 70.88 15.66 L 76.05 15.35 A 1.40 1.40 0 0 0 77.27 14.46 Z"/>
+          </g>
+        </svg>
+        <span class="tk-word">TRICKCES</span>
+      </div>
+    </div>
+
+    <!-- ONE Dedicated Fixed Logo & Brand Spot (strictly above captions & below face) -->
+    <div class="logo-dock-wrap visual-zone">
+      <!-- State 0: Hook (0.00 -> 7.90) -->
+      <div id="dock-0" class="dock-card">
+        <div class="dock-header">قبل ما تختار اسم مشروعك</div>
+        <div class="dock-row-rtl">
+          <div id="d0-warn" class="badge-pill badge-crimson">الاسم الغلط = خسارة</div>
+          <div id="d0-rules" class="badge-pill badge-gold" style="opacity:0.45;">5 شروط أساسية</div>
+        </div>
+      </div>
+
+      <!-- State 1: 01 Memorable & TRICKCES Logo (7.90 -> 16.48) -->
+      <div id="dock-1" class="dock-card">
+        <div class="dock-header"><span class="mono dock-header-en" style="color:#e8c98e;">01 · MEMORABLE</span><span>· يعلّق من أول مرة</span></div>
+        <div class="dock-row">
+          <div id="d1-trick" class="badge-pill badge-gold mono" style="opacity:0.45;">TRICK</div>
+          <span style="color:#e8c98e;font-weight:900;font-size:26px;">+</span>
+          <div id="d1-ces" class="badge-pill badge-azure mono" style="opacity:0.45;">CES (Success)</div>
+          <span style="color:#e8c98e;font-weight:900;font-size:26px;">=</span>
+          <div id="d1-logo" class="logo-chip logo-trickces" style="opacity:0.44;">
+            <svg class="tk-mark" viewBox="0 0 100 100" fill="none" aria-hidden="true">
+              <g transform="translate(-3.00, -1.00) scale(1.060)">
+                <path fill="#F41C27" d="M 17.12 21.64 A 2.60 2.60 0 0 1 19.68 19.50 L 61.89 19.50 A 2.60 2.60 0 0 1 64.45 22.56 L 62.85 31.52 A 2.40 2.40 0 0 1 60.49 33.50 L 53.76 33.50 A 1.40 1.40 0 0 0 52.37 34.76 L 51.63 41.88 A 2.00 2.00 0 0 1 50.31 43.56 L 38.36 47.79 A 2.00 2.00 0 0 1 35.70 45.78 L 36.37 35.42 A 1.80 1.80 0 0 0 34.58 33.50 L 18.11 33.50 A 2.60 2.60 0 0 1 15.55 30.44 Z M 31.69 75.07 A 2.20 2.20 0 0 1 33.31 73.44 L 44.69 70.67 A 2.20 2.20 0 0 1 47.37 73.22 L 44.96 86.05 A 3.00 3.00 0 0 1 42.01 88.50 L 32.30 88.50 A 3.00 3.00 0 0 1 29.38 84.81 Z M 11.642 56.384 A 56.000 56.000 0 0 0 71.859 32.664 A 4.198 4.198 0 0 1 78.826 37.349 A 66.400 66.400 0 0 1 9.762 64.411 A 4.123 4.123 0 0 1 11.642 56.384 Z M 79.16 9.64 A 0.90 0.90 0 0 1 80.84 9.64 L 82.73 14.46 A 1.40 1.40 0 0 0 83.95 15.35 L 89.12 15.66 A 0.90 0.90 0 0 1 89.64 17.25 L 85.64 20.54 A 1.40 1.40 0 0 0 85.17 21.97 L 86.48 26.99 A 0.90 0.90 0 0 1 85.12 27.97 L 80.75 25.18 A 1.40 1.40 0 0 0 79.25 25.18 L 74.88 27.97 A 0.90 0.90 0 0 1 73.52 26.99 L 74.83 21.97 A 1.40 1.40 0 0 0 74.36 20.54 L 70.36 17.25 A 0.90 0.90 0 0 1 70.88 15.66 L 76.05 15.35 A 1.40 1.40 0 0 0 77.27 14.46 Z"/>
+              </g>
+            </svg>
+            <span class="logo-label">TRICKCES</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- State 2: 02 Relevant (16.48 -> 21.64) -->
+      <div id="dock-2" class="dock-card">
+        <div class="dock-header"><span class="mono dock-header-en" style="color:#76c9ec;">02 · RELEVANT</span><span>· يعبر عن تخصصك</span></div>
+        <div class="dock-row-rtl">
+          <div id="d2-spec" class="badge-pill badge-azure">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#76c9ec" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <span>تخصصك واضح</span>
+          </div>
+          <div id="d2-fast" class="badge-pill badge-mint" style="opacity:0.45;">العميل يلقاك بسرعة ✓</div>
+        </div>
+      </div>
+
+      <!-- State 3: 03 Short — Official Nike, Uber, Zain Logos (21.64 -> 27.28) -->
+      <div id="dock-3" class="dock-card">
+        <div class="dock-header"><span class="mono dock-header-en" style="color:#e8c98e;">03 · SHORT &amp; EASY</span><span>· قصير وسهل النطق</span></div>
+        <div class="dock-row">
+          <!-- Nike Official Swoosh -->
+          <div id="d3-nike" class="logo-chip logo-nike">
+            <svg width="46" height="22" viewBox="0 0 64 24" fill="none" aria-hidden="true">
+              <path fill="#FFFFFF" d="M16.6 22.8c-4.2 0-7.4-1.5-9.2-4.2-1.4-2.1-1.5-5.1-.3-8.4.8-2.2 2.4-4.7 4.7-7.4-.9 2.6-1.1 4.9-.4 6.7 1.1 2.9 4.2 4.3 8.8 3.9 2.4-.2 5.4-.9 9-2.1L63.5 1.2 23.6 18.9c-2.6 1.1-4.9 1.9-7 3.9z"/>
+            </svg>
+            <span class="logo-label">NIKE</span>
+          </div>
+          <!-- Uber Official Badge -->
+          <div id="d3-uber" class="logo-chip logo-uber">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <rect x="1" y="1" width="22" height="22" rx="5" fill="#000000" stroke="#FFFFFF" stroke-width="1.6"/>
+              <path d="M7.5 6.8v6.1c0 2.5 1.8 4.3 4.5 4.3s4.5-1.8 4.5-4.3V6.8h-2.2v6c0 1.4-.9 2.4-2.3 2.4s-2.3-1-2.3-2.4v-6H7.5z" fill="#FFFFFF"/>
+            </svg>
+            <span class="logo-label">Uber</span>
+          </div>
+          <!-- Zain Official Brand Colors (#8B2D89 / #00A88F) -->
+          <div id="d3-zain" class="logo-chip logo-zain">
+            <svg width="30" height="30" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+              <circle cx="16" cy="16" r="14" fill="#8B2D89"/>
+              <path d="M8 14c3-5 11-6 15-1-3-1-8 0-11 4-2 3-1 6 3 7-5 1-9-4-7-10z" fill="#00A88F"/>
+              <circle cx="21" cy="12" r="2.6" fill="#E91E8C"/>
+            </svg>
+            <span class="logo-label">Zain</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- State 4: 04 Protective — Egypt & Official WIPO Logo (27.28 -> 35.36) -->
+      <div id="dock-4" class="dock-card">
+        <div class="dock-header"><span class="mono dock-header-en" style="color:#F41C27;">04 · PROTECTIVE</span><span>· الفحص القانوني أولاً</span></div>
+        <div class="dock-row">
+          <div id="d4-egypt" class="badge-pill badge-gold" style="opacity:0.45;">العلامات التجارية · مصر</div>
+          <div id="d4-wipo" class="logo-chip logo-wipo">
+            <svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+              <circle cx="16" cy="16" r="13.5" fill="#0072CE" stroke="#76C9EC" stroke-width="1.4"/>
+              <path d="M8 21c0-5 3.6-9 8-9s8 4 8 9M11 21c0-3.2 2.2-5.8 5-5.8s5 2.6 5 5.8M16 7v5M6 21h20" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round"/>
+            </svg>
+            <span class="logo-label" style="color:#76c9ec;">WIPO</span>
+          </div>
+          <div id="d4-lock" class="badge-pill badge-crimson" style="opacity:0.52;">المسجّل لأ! ✗</div>
+        </div>
+      </div>
+
+      <!-- State 5: 05 Domain & Social (35.36 -> 44.12) -->
+      <div id="dock-5" class="dock-card">
+        <div class="dock-header"><span class="mono dock-header-en" style="color:#76c9ec;">05 · DOMAIN &amp; SOCIAL</span><span>· التوافر الرقمي</span></div>
+        <div class="dock-row">
+          <div id="d5-com" class="badge-pill badge-gold mono" style="opacity:0.45;">.com</div>
+          <div id="d5-ai" class="badge-pill badge-azure mono" style="opacity:0.45;">.ai</div>
+          <div id="d5-io" class="badge-pill badge-mint mono" style="opacity:0.45;">.io</div>
+          <div id="d5-check" class="badge-pill badge-mint" style="opacity:0.45;">افحص على موقعنا ✓</div>
+        </div>
+      </div>
+
+      <!-- State 6: CTA (44.12 -> 48.20) -->
+      <div id="dock-6" class="dock-card" style="border-color:rgba(244,28,39,0.68);">
+        <div class="dock-header" style="color:#ffffff;">عايز كُتَيِّب مجاني بـ 4 شروط زيادة؟</div>
+        <div class="dock-row-rtl">
+          <div id="d6-cta" class="badge-pill badge-crimson" style="font-size:28px;color:#ffffff;background:#F41C27;">اكتب «براند» في الكومنتات</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+
+    // Velocity-matched Cut-the-Curve Seam Functions (Slide Left, Slide Up, Zoom-Through, Rack-Focus, Inverse Payoff)
+    function seamSlideLeft(outSel, inSel, tCut) {
+      tl.to(outSel, { x: -260, duration: 0.24, ease: "power4.in" }, tCut - 0.24);
+      tl.to(outSel, { filter: "blur(10px)", opacity: 0, duration: 0.16, ease: "none" }, tCut - 0.18);
+      tl.set(outSel, { visibility: "hidden", x: 0, filter: "blur(0px)" }, tCut);
+
+      tl.set(inSel, { visibility: "visible", x: 260, y: 0, scale: 1, filter: "blur(10px)", opacity: 0.35 }, tCut);
+      tl.to(inSel, { x: 0, filter: "blur(0px)", opacity: 1, duration: 0.30, ease: "power4.out" }, tCut);
+    }
+
+    function seamSlideUp(outSel, inSel, tCut) {
+      tl.to(outSel, { y: -190, duration: 0.24, ease: "power4.in" }, tCut - 0.24);
+      tl.to(outSel, { filter: "blur(10px)", opacity: 0, duration: 0.16, ease: "none" }, tCut - 0.18);
+      tl.set(outSel, { visibility: "hidden", y: 0, filter: "blur(0px)" }, tCut);
+
+      tl.set(inSel, { visibility: "visible", x: 0, y: 190, scale: 1, filter: "blur(10px)", opacity: 0.35 }, tCut);
+      tl.to(inSel, { y: 0, filter: "blur(0px)", opacity: 1, duration: 0.30, ease: "power4.out" }, tCut);
+    }
+
+    function seamZoomThrough(outSel, inSel, tCut) {
+      tl.to(outSel, { scale: 1.22, filter: "blur(10px)", duration: 0.22, ease: "power3.in" }, tCut - 0.22);
+      tl.to(outSel, { opacity: 0, duration: 0.14, ease: "none" }, tCut - 0.14);
+      tl.set(outSel, { visibility: "hidden", scale: 1, filter: "blur(0px)" }, tCut);
+
+      tl.set(inSel, { visibility: "visible", x: 0, y: 0, scale: 0.76, filter: "blur(10px)", opacity: 0.20 }, tCut);
+      tl.to(inSel, { scale: 1, filter: "blur(0px)", opacity: 1, duration: 0.34, ease: "expo.out" }, tCut);
+    }
+
+    function seamRackFocus(outSel, inSel, tCut) {
+      tl.to(outSel, { scale: 1.06, filter: "blur(14px)", duration: 0.20, ease: "power2.in" }, tCut - 0.20);
+      tl.set(outSel, { visibility: "hidden", opacity: 0, scale: 1, filter: "blur(0px)" }, tCut);
+
+      tl.set(inSel, { visibility: "visible", x: 0, y: 0, scale: 1.06, filter: "blur(14px)", opacity: 1 }, tCut);
+      tl.to(inSel, { scale: 1, filter: "blur(0px)", duration: 0.26, ease: "power2.out" }, tCut);
+    }
+
+    function seamInversePayoff(outSel, inSel, tCut) {
+      tl.to(outSel, { scale: 0.80, y: -70, filter: "blur(10px)", duration: 0.22, ease: "power3.in" }, tCut - 0.22);
+      tl.to(outSel, { opacity: 0, duration: 0.14, ease: "none" }, tCut - 0.14);
+      tl.set(outSel, { visibility: "hidden", scale: 1, y: 0, filter: "blur(0px)" }, tCut);
+
+      tl.set(inSel, { visibility: "visible", x: 0, y: 120, scale: 1.22, filter: "blur(10px)", opacity: 0.25 }, tCut);
+      tl.to(inSel, { scale: 1, y: 0, filter: "blur(0px)", opacity: 1, duration: 0.36, ease: "expo.out" }, tCut);
+    }
+
+    // Step counter labels synced to speech
+    const STEPS = [
+      [0.00, "BRAND RULES"],
+      [7.90, "RULE 01 / 05"],
+      [16.48, "RULE 02 / 05"],
+      [21.64, "RULE 03 / 05"],
+      [27.28, "RULE 04 / 05"],
+      [35.36, "RULE 05 / 05"],
+      [44.12, "FREE GUIDE"]
+    ];
+    for (const [ts, txt] of STEPS) {
+      tl.set("#ov-step-label", { textContent: txt }, ts);
+    }
+
+    // Entry of Dock 0 (Slide Up from desk)
+    tl.set("#dock-0", { visibility: "visible", y: 60, opacity: 0 }, 0.20);
+    tl.to("#dock-0", { y: 0, opacity: 1, duration: 0.32, ease: "power4.out" }, 0.20);
+    tl.to("#d0-rules", { opacity: 1, scale: 1.04, duration: 0.24, ease: "back.out(1.6)" }, 4.74);
+    tl.to("#d0-rules", { scale: 1.0, duration: 0.16 }, 4.98);
+
+    // Seam 0 -> 1: Slide Left (7.90s)
+    seamSlideLeft("#dock-0", "#dock-1", 7.90);
+    tl.to("#d1-logo", { opacity: 1, scale: 1.06, duration: 0.28, ease: "back.out(1.7)" }, 13.04);
+    tl.to("#d1-logo", { scale: 1.0, duration: 0.18 }, 13.32);
+    tl.to("#d1-trick", { opacity: 1, scale: 1.06, duration: 0.20, ease: "back.out(1.6)" }, 14.26);
+    tl.to("#d1-trick", { scale: 1.0, duration: 0.14 }, 14.46);
+    tl.to("#d1-ces", { opacity: 1, scale: 1.06, duration: 0.20, ease: "back.out(1.6)" }, 14.92);
+    tl.to("#d1-ces", { scale: 1.0, duration: 0.14 }, 15.12);
+
+    // Seam 1 -> 2: Slide Up (16.48s)
+    seamSlideUp("#dock-1", "#dock-2", 16.48);
+    tl.to("#d2-fast", { opacity: 1, scale: 1.05, duration: 0.24, ease: "back.out(1.6)" }, 20.76);
+    tl.to("#d2-fast", { scale: 1.0, duration: 0.16 }, 21.00);
+
+    // Seam 2 -> 3: Zoom-Through (21.64s)
+    seamZoomThrough("#dock-2", "#dock-3", 21.64);
+    tl.to("#d3-nike", { opacity: 1, scale: 1.06, duration: 0.24, ease: "back.out(1.7)" }, 24.36);
+    tl.to("#d3-nike", { scale: 1.0, duration: 0.16 }, 24.60);
+    tl.to("#d3-uber", { opacity: 1, scale: 1.06, duration: 0.24, ease: "back.out(1.7)" }, 24.84);
+    tl.to("#d3-uber", { scale: 1.0, duration: 0.16 }, 25.08);
+    tl.to("#d3-zain", { opacity: 1, scale: 1.06, duration: 0.24, ease: "back.out(1.7)" }, 25.44);
+    tl.to("#d3-zain", { scale: 1.0, duration: 0.16 }, 25.68);
+
+    // Seam 3 -> 4: Slide Left (27.28s)
+    seamSlideLeft("#dock-3", "#dock-4", 27.28);
+    tl.to("#d4-egypt", { opacity: 1, scale: 1.04, duration: 0.24, ease: "back.out(1.6)" }, 30.56);
+    tl.to("#d4-egypt", { scale: 1.0, duration: 0.16 }, 30.80);
+    tl.to("#d4-wipo", { opacity: 1, scale: 1.06, duration: 0.26, ease: "back.out(1.7)" }, 31.16);
+    tl.to("#d4-wipo", { scale: 1.0, duration: 0.16 }, 31.42);
+    tl.to("#d4-lock", { opacity: 1, scale: 1.08, duration: 0.24, ease: "back.out(1.8)" }, 34.40);
+    tl.to("#d4-lock", { scale: 1.0, duration: 0.16 }, 34.64);
+
+    // Seam 4 -> 5: Rack-Focus Blur-Cut (35.36s)
+    seamRackFocus("#dock-4", "#dock-5", 35.36);
+    tl.to("#d5-com", { opacity: 1, scale: 1.06, duration: 0.22, ease: "back.out(1.6)" }, 38.50);
+    tl.to("#d5-com", { scale: 1.0, duration: 0.14 }, 38.72);
+    tl.to("#d5-ai", { opacity: 1, scale: 1.06, duration: 0.22, ease: "back.out(1.6)" }, 39.34);
+    tl.to("#d5-ai", { scale: 1.0, duration: 0.14 }, 39.56);
+    tl.to("#d5-io", { opacity: 1, scale: 1.06, duration: 0.22, ease: "back.out(1.6)" }, 39.82);
+    tl.to("#d5-io", { scale: 1.0, duration: 0.14 }, 40.04);
+    tl.to("#d5-check", { opacity: 1, scale: 1.05, duration: 0.24, ease: "back.out(1.6)" }, 42.58);
+    tl.to("#d5-check", { scale: 1.0, duration: 0.14 }, 42.82);
+
+    // Seam 5 -> 6: Inverse Zoom + Slide Up Payoff (44.12s, holds to 48.40s)
+    seamInversePayoff("#dock-5", "#dock-6", 44.12);
+    tl.fromTo("#d6-cta", { scale: 0.94 }, { scale: 1.08, duration: 0.24, ease: "back.out(1.8)" }, 47.20);
+    tl.to("#d6-cta", { scale: 1.0, duration: 0.18 }, 47.44);
+
+    window.__timelines = window.__timelines || {};
+    window.__timelines["overlays"] = tl;
+  </script>
+</template>
