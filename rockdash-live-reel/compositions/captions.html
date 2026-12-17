@@ -1,126 +1,247 @@
 <template>
   <style>
-    @font-face { font-family: 'Cairo'; src: url('assets/fonts/Cairo-Variable.ttf') format('truetype'); font-weight: 300 900; font-style: normal; }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    #root { position: absolute; inset: 0; pointer-events: none; font-family: 'Cairo', sans-serif; direction: rtl; overflow: visible; background: transparent; }
-    .cap-stage { position: absolute; top: 1502px; left: 60px; width: 960px; height: 96px; overflow: visible; }
-    .cap-group { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; text-align: center; opacity: 0; visibility: hidden; overflow: visible; }
-    .cap-text {
-      display: inline-flex; flex-wrap: nowrap; width: fit-content; max-width: 920px; align-items: center; justify-content: center; gap: 10px;
-      padding: 10px 24px; border-radius: 16px; white-space: nowrap;
-      background: linear-gradient(135deg, rgba(132, 12, 22, 0.90) 0%, rgba(28, 6, 9, 0.94) 100%);
-      border: 1.5px solid rgba(216, 30, 43, 0.78);
-      box-shadow: 0 10px 28px rgba(16, 4, 6, 0.78), 0 0 16px rgba(216, 30, 43, 0.24);
-      color: #ffffff; font-size: 34px; font-weight: 800; line-height: 1.38;
-      text-shadow: 0 3px 12px rgba(6, 2, 3, 0.95);
+    @font-face { font-family: 'IBM Plex Sans Arabic'; src: url('assets/fonts/IBMPlexSansArabic-Regular.ttf') format('truetype'); font-weight: 400; font-style: normal; }
+    @font-face { font-family: 'IBM Plex Sans Arabic'; src: url('assets/fonts/IBMPlexSansArabic-Medium.ttf') format('truetype'); font-weight: 500; font-style: normal; }
+    @font-face { font-family: 'IBM Plex Sans Arabic'; src: url('assets/fonts/IBMPlexSansArabic-SemiBold.ttf') format('truetype'); font-weight: 600; font-style: normal; }
+    @font-face { font-family: 'IBM Plex Sans Arabic'; src: url('assets/fonts/IBMPlexSansArabic-Bold.ttf') format('truetype'); font-weight: 700; font-style: normal; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'IBM Plex Sans Arabic', sans-serif; }
+    #root {
+      position: absolute; inset: 0; pointer-events: none;
+      font-family: 'IBM Plex Sans Arabic', sans-serif; direction: rtl;
+      overflow: visible; background: transparent;
     }
-    .cw { display: inline-block; opacity: 0.70; padding: 1px 0; line-height: 1.44; }
+    .cap-stage {
+      position: absolute; top: 1524px; left: 64px; width: 952px; height: 118px;
+      overflow: visible;
+    }
+    .cap-group {
+      position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+      text-align: center; opacity: 0; visibility: hidden; overflow: visible;
+    }
+    .cap-text {
+      display: inline-flex; flex-wrap: nowrap; width: fit-content; max-width: 920px;
+      align-items: center; justify-content: center; gap: 12px;
+      padding: 13px 30px; border-radius: 18px; white-space: nowrap;
+      background: rgba(12, 13, 18, 0.90);
+      border: 1.5px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.10);
+      color: #FFFFFF; font-size: 38px; font-weight: 700; line-height: 1.42;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85);
+      overflow: visible;
+    }
+    .cw {
+      position: relative; display: inline-grid; align-items: center; justify-items: start;
+      padding: 1px 0; line-height: 1.44; opacity: 0;
+    }
+    .cw-ghost {
+      grid-area: 1 / 1; visibility: hidden; white-space: nowrap; padding: 0 2px;
+    }
+    .cw-ink {
+      grid-area: 1 / 1; overflow: hidden; white-space: nowrap; width: 0%; justify-self: start;
+      direction: rtl; text-align: right; padding: 0 2px;
+    }
     .cw-ltr { direction: ltr; unicode-bidi: isolate; }
-    .kw { padding-bottom: 2px; font-weight: 900; }
-    .kw-crimson { color: #ffffff; border-bottom: 3.5px solid #FF4D58; }
-    .kw-gold { color: #F5A623; border-bottom: 3.5px solid #F5A623; }
-    .kw-mint { color: #3CE6A6; border-bottom: 3.5px solid #22c98a; }
-    .kw-azure { color: #F5A623; border-bottom: 3.5px solid #FF4D58; }
-    .mono { display: inline-block; font-family: 'JetBrains Mono', 'Cairo', monospace; direction: ltr; unicode-bidi: isolate; }
+    .cw-ltr .cw-ink { direction: ltr; text-align: left; }
+    .cw-caret {
+      position: absolute; left: -6px; top: 15%; bottom: 15%; width: 3.5px;
+      border-radius: 2px; background: #F5A623;
+      box-shadow: 0 0 8px rgba(245, 166, 35, 0.75);
+      opacity: 0; pointer-events: none;
+    }
+    .cw-ltr .cw-caret { left: auto; right: -6px; }
+    .kw { font-weight: 700; }
+    /* Unified RockDash Social Palette: Gold highlight & Crisp Crimson pill ONLY */
+    .kw-gold .cw-ink, .kw-mint .cw-ink, .kw-azure .cw-ink { color: #F5A623; }
+    .kw-crimson .cw-ink {
+      color: #FFFFFF; background: #D81E2B; border-radius: 9px; padding: 0 11px;
+    }
+    .kw-crimson .cw-ghost { padding: 0 11px; }
+    .mono {
+      font-family: 'IBM Plex Sans Arabic', sans-serif;
+      direction: ltr; unicode-bidi: isolate; font-weight: 700;
+    }
   </style>
   <div id="root" data-composition-id="captions" data-width="1080" data-height="1920">
     <div class="cap-stage" data-layout-allow-caption-zone data-layout-allow-safe-zone>
       <!-- 0: 0.00 -> 2.84 -->
-      <div id="cap-0" class="cap-group" data-layout-allow-caption-zone><div class="cap-text" data-layout-allow-caption-zone><span id="cw-0-0" class="cw">اسم</span><span id="cw-0-1" class="cw">البراند</span><span id="cw-0-2" class="cw kw kw-crimson">الغلط</span><span id="cw-0-3" class="cw">بيكلفك</span><span id="cw-0-4" class="cw kw kw-gold">سنين</span><span id="cw-0-5" class="cw">تصحيح</span></div></div>
-      <!-- 1: 2.84 -> 4.20 -->
-      <div id="cap-1" class="cap-group" data-layout-allow-caption-zone><div class="cap-text" data-layout-allow-caption-zone><span id="cw-1-0" class="cw">وفلوس</span><span id="cw-1-1" class="cw">تسويق</span><span id="cw-1-2" class="cw kw kw-crimson">عَ الفاضي</span></div></div>
-      <!-- 2: 4.20 -> 6.24 -->
-      <div id="cap-2" class="cap-group" data-layout-allow-caption-zone><div class="cap-text" data-layout-allow-caption-zone><span id="cw-2-0" class="cw">دول</span><span id="cw-2-1" class="cw kw kw-gold">خمس</span><span id="cw-2-2" class="cw kw kw-gold">حاجات</span><span id="cw-2-3" class="cw">تتأكد</span><span id="cw-2-4" class="cw">منهم</span></div></div>
-      <!-- 3: 6.24 -> 7.88 -->
-      <div id="cap-3" class="cap-group" data-layout-allow-caption-zone><div class="cap-text" data-layout-allow-caption-zone><span id="cw-3-0" class="cw">قبل</span><span id="cw-3-1" class="cw">ما</span><span id="cw-3-2" class="cw">تختار</span><span id="cw-3-3" class="cw kw kw-gold">اسم</span><span id="cw-3-4" class="cw kw kw-gold">مشروعك</span></div></div>
-      <!-- 4: 7.88 -> 11.06 -->
-      <div id="cap-4" class="cap-group" data-layout-allow-caption-zone><div class="cap-text" data-layout-allow-caption-zone><span id="cw-4-0" class="cw kw kw-gold">أول</span><span id="cw-4-1" class="cw kw kw-gold">حاجة</span><span id="cw-4-2" class="cw">يكون</span><span id="cw-4-3" class="cw kw kw-azure mono cw-ltr">Memorable</span><span id="cw-4-4" class="cw">وله</span><span id="cw-4-5" class="cw">قصة</span></div></div>
-      <!-- 5: 11.06 -> 13.82 -->
-      <div id="cap-5" class="cap-group" data-layout-allow-caption-zone><div class="cap-text" data-layout-allow-caption-zone><span id="cw-5-0" class="cw kw kw-gold">يعلّق</span><span id="cw-5-1" class="cw">من</span><span id="cw-5-2" class="cw">أول</span><span id="cw-5-3" class="cw">مرة</span><span id="cw-5-4" class="cw">زي</span><span id="cw-5-5" class="cw kw kw-crimson mono cw-ltr">Trickces</span></div></div>
-      <!-- 6: 13.82 -> 15.34 -->
-      <div id="cap-6" class="cap-group" data-layout-allow-caption-zone><div class="cap-text" data-layout-allow-caption-zone><span id="cw-6-0" class="cw">جمعنا</span><span id="cw-6-1" class="cw kw kw-gold mono cw-ltr">Trick</span><span id="cw-6-2" class="cw">مع</span><span id="cw-6-3" class="cw kw kw-crimson mono cw-ltr">ces</span></div></div>
-      <!-- 7: 15.34 -> 16.48 -->
-      <div id="cap-7" class="cap-group" data-layout-allow-caption-zone><div class="cap-text" data-layout-allow-caption-zone><span id="cw-7-0" class="cw">من</span><span id="cw-7-1" class="cw">آخر</span><span id="cw-7-2" class="cw kw kw-mint mono cw-ltr">Success</span></div></div>
-      <!-- 8: 16.48 -> 18.28 -->
-      <div id="cap-8" class="cap-group" data-layout-allow-caption-zone><div class="cap-text" data-layout-allow-caption-zone><span id="cw-8-0" class="cw kw kw-gold">تاني</span><span id="cw-8-1" class="cw kw kw-gold">حاجة</span><span id="cw-8-2" class="cw kw kw-azure mono cw-ltr">Relevant</span></div></div>
-      <!-- 9: 18.28 -> 19.92 -->
-      <div id="cap-9" class="cap-group" data-layout-allow-caption-zone><div class="cap-text" data-layout-allow-caption-zone><span id="cw-9-0" class="cw">بيعبّر</span><span id="cw-9-1" class="cw">عن</span><span id="cw-9-2" class="cw kw kw-azure">تخصصك</span><span id="cw-9-3" class="cw">عشان</span></div></div>
-      <!-- 10: 19.92 -> 21.68 -->
-      <div id="cap-10" class="cap-group" data-layout-allow-caption-zone><div class="cap-text" data-layout-allow-caption-zone><span id="cw-10-0" class="cw">العميل</span><span id="cw-10-1" class="cw">يفهمك</span><span id="cw-10-2" class="cw">ويلقاك</span><span id="cw-10-3" class="cw kw kw-mint">بسرعة</span></div></div>
-      <!-- 11: 21.68 -> 24.04 -->
-      <div id="cap-11" class="cap-group" data-layout-allow-caption-zone><div class="cap-text" data-layout-allow-caption-zone><span id="cw-11-0" class="cw kw kw-gold">تالت</span><span id="cw-11-1" class="cw kw kw-gold">حاجة</span><span id="cw-11-2" class="cw kw kw-azure">قصير</span><span id="cw-11-3" class="cw kw kw-azure">وسهل</span></div></div>
-      <!-- 12: 24.04 -> 25.88 -->
-      <div id="cap-12" class="cap-group" data-layout-allow-caption-zone><div class="cap-text" data-layout-allow-caption-zone><span id="cw-12-0" class="cw">زي</span><span id="cw-12-1" class="cw kw kw-gold mono cw-ltr">Nike</span><span id="cw-12-2" class="cw kw kw-azure mono cw-ltr">Uber</span><span id="cw-12-3" class="cw kw kw-mint mono cw-ltr">Zain</span></div></div>
-      <!-- 13: 25.88 -> 27.26 -->
-      <div id="cap-13" class="cap-group" data-layout-allow-caption-zone><div class="cap-text" data-layout-allow-caption-zone><span id="cw-13-0" class="cw">أي</span><span id="cw-13-1" class="cw">حد</span><span id="cw-13-2" class="cw">يكتبه</span><span id="cw-13-3" class="cw kw kw-mint">صح</span></div></div>
-      <!-- 14: 27.26 -> 29.12 -->
-      <div id="cap-14" class="cap-group" data-layout-allow-caption-zone><div class="cap-text" data-layout-allow-caption-zone><span id="cw-14-0" class="cw kw kw-gold">رابع</span><span id="cw-14-1" class="cw kw kw-gold">حاجة</span><span id="cw-14-2" class="cw kw kw-crimson mono cw-ltr">Protective</span></div></div>
-      <!-- 15: 29.12 -> 30.58 -->
-      <div id="cap-15" class="cap-group" data-layout-allow-caption-zone><div class="cap-text" data-layout-allow-caption-zone><span id="cw-15-0" class="cw">دوّر</span><span id="cw-15-1" class="cw">في</span><span id="cw-15-2" class="cw">العلامات</span><span id="cw-15-3" class="cw">التجارية</span></div></div>
-      <!-- 16: 30.58 -> 32.48 -->
-      <div id="cap-16" class="cap-group" data-layout-allow-caption-zone><div class="cap-text" data-layout-allow-caption-zone><span id="cw-16-0" class="cw kw kw-gold">بمصر</span><span id="cw-16-1" class="cw">أو</span><span id="cw-16-2" class="cw kw kw-azure mono cw-ltr">WIPO</span><span id="cw-16-3" class="cw">الأول</span></div></div>
-      <!-- 17: 32.48 -> 33.58 -->
-      <div id="cap-17" class="cap-group" data-layout-allow-caption-zone><div class="cap-text" data-layout-allow-caption-zone><span id="cw-17-0" class="cw">الدومين</span><span id="cw-17-1" class="cw kw kw-mint">بيتعوّض</span></div></div>
-      <!-- 18: 33.58 -> 35.36 -->
-      <div id="cap-18" class="cap-group" data-layout-allow-caption-zone><div class="cap-text" data-layout-allow-caption-zone><span id="cw-18-0" class="cw">لكن</span><span id="cw-18-1" class="cw">الاسم</span><span id="cw-18-2" class="cw kw kw-crimson">المسجّل</span><span id="cw-18-3" class="cw kw kw-crimson">لأ!</span></div></div>
-      <!-- 19: 35.36 -> 38.18 -->
-      <div id="cap-19" class="cap-group" data-layout-allow-caption-zone><div class="cap-text" data-layout-allow-caption-zone><span id="cw-19-0" class="cw kw kw-gold">خامس</span><span id="cw-19-1" class="cw kw kw-gold">حاجة</span><span id="cw-19-2" class="cw kw kw-azure">الدومين</span><span id="cw-19-3" class="cw kw kw-azure">والسوشيال</span></div></div>
-      <!-- 20: 38.18 -> 40.78 -->
-      <div id="cap-20" class="cap-group" data-layout-allow-caption-zone><div class="cap-text" data-layout-allow-caption-zone><span id="cw-20-0" class="cw">ابدأ</span><span id="cw-20-1" class="cw kw kw-gold mono cw-ltr">.com</span><span id="cw-20-2" class="cw">أو</span><span id="cw-20-3" class="cw kw kw-azure mono cw-ltr">.ai</span><span id="cw-20-4" class="cw kw kw-mint mono cw-ltr">.io</span></div></div>
-      <!-- 21: 40.78 -> 41.82 -->
-      <div id="cap-21" class="cap-group" data-layout-allow-caption-zone><div class="cap-text" data-layout-allow-caption-zone><span id="cw-21-0" class="cw">للـ</span><span id="cw-21-1" class="cw kw kw-azure mono cw-ltr">Tech</span><span id="cw-21-2" class="cw">والـ</span><span id="cw-21-3" class="cw kw kw-azure mono cw-ltr">SaaS</span></div></div>
-      <!-- 22: 41.82 -> 44.10 -->
-      <div id="cap-22" class="cap-group" data-layout-allow-caption-zone><div class="cap-text" data-layout-allow-caption-zone><span id="cw-22-0" class="cw kw kw-mint">وافحصه</span><span id="cw-22-1" class="cw">على</span><span id="cw-22-2" class="cw kw kw-gold">موقعنا</span><span id="cw-22-3" class="cw">وكل</span><span id="cw-22-4" class="cw">المنصات</span></div></div>
-      <!-- 23: 44.10 -> 45.54 -->
-      <div id="cap-23" class="cap-group" data-layout-allow-caption-zone><div class="cap-text" data-layout-allow-caption-zone><span id="cw-23-0" class="cw">ولو</span><span id="cw-23-1" class="cw">عايز</span><span id="cw-23-2" class="cw kw kw-gold">كتيّب</span><span id="cw-23-3" class="cw kw kw-gold">مجاني</span></div></div>
-      <!-- 24: 45.54 -> 46.76 -->
-      <div id="cap-24" class="cap-group" data-layout-allow-caption-zone><div class="cap-text" data-layout-allow-caption-zone><span id="cw-24-0" class="cw">بأربع</span><span id="cw-24-1" class="cw">شروط</span><span id="cw-24-2" class="cw">زيادة</span></div></div>
-      <!-- 25: 46.76 -> 48.40 -->
-      <div id="cap-25" class="cap-group" data-layout-allow-caption-zone><div class="cap-text" data-layout-allow-caption-zone><span id="cw-25-0" class="cw">اكتب</span><span id="cw-25-1" class="cw kw kw-crimson">«براند»</span><span id="cw-25-2" class="cw">في</span><span id="cw-25-3" class="cw kw kw-gold">الكومنتات!</span></div></div>
+      <div id="cap-0" class="cap-group" data-layout-allow-caption-zone><div class="cap-text" data-layout-allow-caption-zone><span id="cw-0-0" class="cw"><span class="cw-ghost" aria-hidden="true">اسم</span><span class="cw-ink">اسم</span><span class="cw-caret"></span></span><span id="cw-0-1" class="cw"><span class="cw-ghost" aria-hidden="true">البراند</span><span class="cw-ink">البراند</span><span class="cw-caret"></span></span><span id="cw-0-2" class="cw kw kw-crimson"><span class="cw-ghost" aria-hidden="true">الغلط</span><span class="cw-ink">الغلط</span><span class="cw-caret"></span></span><span id="cw-0-3" class="cw"><span class="cw-ghost" aria-hidden="true">بيكلفك</span><span class="cw-ink">بيكلفك</span><span class="cw-caret"></span></span><span id="cw-0-4" class="cw kw kw-gold"><span class="cw-ghost" aria-hidden="true">سنين</span><span class="cw-ink">سنين</span><span class="cw-caret"></span></span><span id="cw-0-5" class="cw"><span class="cw-ghost" aria-hidden="true">تصحيح</span><span class="cw-ink">تصحيح</span><span class="cw-caret"></span></span></div></div>
+      <!-- 1: 2.84 -> 4.44 -->
+      <div id="cap-1" class="cap-group" data-layout-allow-caption-zone><div class="cap-text" data-layout-allow-caption-zone><span id="cw-1-0" class="cw"><span class="cw-ghost" aria-hidden="true">وفلوس</span><span class="cw-ink">وفلوس</span><span class="cw-caret"></span></span><span id="cw-1-1" class="cw"><span class="cw-ghost" aria-hidden="true">تسويق</span><span class="cw-ink">تسويق</span><span class="cw-caret"></span></span><span id="cw-1-2" class="cw kw kw-crimson"><span class="cw-ghost" aria-hidden="true">عَ الفاضي</span><span class="cw-ink">عَ الفاضي</span><span class="cw-caret"></span></span></div></div>
+      <!-- 2: 4.44 -> 6.26 -->
+      <div id="cap-2" class="cap-group" data-layout-allow-caption-zone><div class="cap-text" data-layout-allow-caption-zone><span id="cw-2-0" class="cw"><span class="cw-ghost" aria-hidden="true">دول</span><span class="cw-ink">دول</span><span class="cw-caret"></span></span><span id="cw-2-1" class="cw kw kw-gold mono cw-ltr"><span class="cw-ghost" aria-hidden="true">5</span><span class="cw-ink">5</span><span class="cw-caret"></span></span><span id="cw-2-2" class="cw kw kw-gold"><span class="cw-ghost" aria-hidden="true">حاجات</span><span class="cw-ink">حاجات</span><span class="cw-caret"></span></span><span id="cw-2-3" class="cw"><span class="cw-ghost" aria-hidden="true">تتأكد</span><span class="cw-ink">تتأكد</span><span class="cw-caret"></span></span><span id="cw-2-4" class="cw"><span class="cw-ghost" aria-hidden="true">منهم</span><span class="cw-ink">منهم</span><span class="cw-caret"></span></span></div></div>
+      <!-- 3: 6.26 -> 8.20 -->
+      <div id="cap-3" class="cap-group" data-layout-allow-caption-zone><div class="cap-text" data-layout-allow-caption-zone><span id="cw-3-0" class="cw"><span class="cw-ghost" aria-hidden="true">قبل</span><span class="cw-ink">قبل</span><span class="cw-caret"></span></span><span id="cw-3-1" class="cw"><span class="cw-ghost" aria-hidden="true">ما</span><span class="cw-ink">ما</span><span class="cw-caret"></span></span><span id="cw-3-2" class="cw"><span class="cw-ghost" aria-hidden="true">تختار</span><span class="cw-ink">تختار</span><span class="cw-caret"></span></span><span id="cw-3-3" class="cw kw kw-gold"><span class="cw-ghost" aria-hidden="true">اسم</span><span class="cw-ink">اسم</span><span class="cw-caret"></span></span><span id="cw-3-4" class="cw kw kw-gold"><span class="cw-ghost" aria-hidden="true">مشروعك</span><span class="cw-ink">مشروعك</span><span class="cw-caret"></span></span></div></div>
+      <!-- 4: 8.20 -> 11.14 -->
+      <div id="cap-4" class="cap-group" data-layout-allow-caption-zone><div class="cap-text" data-layout-allow-caption-zone><span id="cw-4-0" class="cw kw kw-gold"><span class="cw-ghost" aria-hidden="true">أول</span><span class="cw-ink">أول</span><span class="cw-caret"></span></span><span id="cw-4-1" class="cw kw kw-gold"><span class="cw-ghost" aria-hidden="true">حاجة</span><span class="cw-ink">حاجة</span><span class="cw-caret"></span></span><span id="cw-4-2" class="cw"><span class="cw-ghost" aria-hidden="true">يكون</span><span class="cw-ink">يكون</span><span class="cw-caret"></span></span><span id="cw-4-3" class="cw kw kw-azure mono cw-ltr"><span class="cw-ghost" aria-hidden="true">Memorable</span><span class="cw-ink">Memorable</span><span class="cw-caret"></span></span><span id="cw-4-4" class="cw"><span class="cw-ghost" aria-hidden="true">وله</span><span class="cw-ink">وله</span><span class="cw-caret"></span></span><span id="cw-4-5" class="cw"><span class="cw-ghost" aria-hidden="true">قصة</span><span class="cw-ink">قصة</span><span class="cw-caret"></span></span></div></div>
+      <!-- 5: 11.14 -> 13.86 -->
+      <div id="cap-5" class="cap-group" data-layout-allow-caption-zone><div class="cap-text" data-layout-allow-caption-zone><span id="cw-5-0" class="cw kw kw-gold"><span class="cw-ghost" aria-hidden="true">يعلّق</span><span class="cw-ink">يعلّق</span><span class="cw-caret"></span></span><span id="cw-5-1" class="cw"><span class="cw-ghost" aria-hidden="true">من</span><span class="cw-ink">من</span><span class="cw-caret"></span></span><span id="cw-5-2" class="cw"><span class="cw-ghost" aria-hidden="true">أول</span><span class="cw-ink">أول</span><span class="cw-caret"></span></span><span id="cw-5-3" class="cw"><span class="cw-ghost" aria-hidden="true">مرة</span><span class="cw-ink">مرة</span><span class="cw-caret"></span></span><span id="cw-5-4" class="cw"><span class="cw-ghost" aria-hidden="true">زي</span><span class="cw-ink">زي</span><span class="cw-caret"></span></span><span id="cw-5-5" class="cw kw kw-crimson mono cw-ltr"><span class="cw-ghost" aria-hidden="true">Trickces</span><span class="cw-ink">Trickces</span><span class="cw-caret"></span></span></div></div>
+      <!-- 6: 13.86 -> 15.30 -->
+      <div id="cap-6" class="cap-group" data-layout-allow-caption-zone><div class="cap-text" data-layout-allow-caption-zone><span id="cw-6-0" class="cw"><span class="cw-ghost" aria-hidden="true">جمعنا</span><span class="cw-ink">جمعنا</span><span class="cw-caret"></span></span><span id="cw-6-1" class="cw kw kw-gold mono cw-ltr"><span class="cw-ghost" aria-hidden="true">Trick</span><span class="cw-ink">Trick</span><span class="cw-caret"></span></span><span id="cw-6-2" class="cw"><span class="cw-ghost" aria-hidden="true">مع</span><span class="cw-ink">مع</span><span class="cw-caret"></span></span><span id="cw-6-3" class="cw kw kw-crimson mono cw-ltr"><span class="cw-ghost" aria-hidden="true">ces</span><span class="cw-ink">ces</span><span class="cw-caret"></span></span></div></div>
+      <!-- 7: 15.30 -> 16.86 -->
+      <div id="cap-7" class="cap-group" data-layout-allow-caption-zone><div class="cap-text" data-layout-allow-caption-zone><span id="cw-7-0" class="cw"><span class="cw-ghost" aria-hidden="true">من</span><span class="cw-ink">من</span><span class="cw-caret"></span></span><span id="cw-7-1" class="cw"><span class="cw-ghost" aria-hidden="true">آخر</span><span class="cw-ink">آخر</span><span class="cw-caret"></span></span><span id="cw-7-2" class="cw kw kw-mint mono cw-ltr"><span class="cw-ghost" aria-hidden="true">Success</span><span class="cw-ink">Success</span><span class="cw-caret"></span></span></div></div>
+      <!-- 8: 16.86 -> 18.50 -->
+      <div id="cap-8" class="cap-group" data-layout-allow-caption-zone><div class="cap-text" data-layout-allow-caption-zone><span id="cw-8-0" class="cw kw kw-gold"><span class="cw-ghost" aria-hidden="true">تاني</span><span class="cw-ink">تاني</span><span class="cw-caret"></span></span><span id="cw-8-1" class="cw kw kw-gold"><span class="cw-ghost" aria-hidden="true">حاجة</span><span class="cw-ink">حاجة</span><span class="cw-caret"></span></span><span id="cw-8-2" class="cw kw kw-azure mono cw-ltr"><span class="cw-ghost" aria-hidden="true">Relevant</span><span class="cw-ink">Relevant</span><span class="cw-caret"></span></span></div></div>
+      <!-- 9: 18.50 -> 19.90 -->
+      <div id="cap-9" class="cap-group" data-layout-allow-caption-zone><div class="cap-text" data-layout-allow-caption-zone><span id="cw-9-0" class="cw"><span class="cw-ghost" aria-hidden="true">بيعبّر</span><span class="cw-ink">بيعبّر</span><span class="cw-caret"></span></span><span id="cw-9-1" class="cw"><span class="cw-ghost" aria-hidden="true">عن</span><span class="cw-ink">عن</span><span class="cw-caret"></span></span><span id="cw-9-2" class="cw kw kw-azure"><span class="cw-ghost" aria-hidden="true">تخصصك</span><span class="cw-ink">تخصصك</span><span class="cw-caret"></span></span><span id="cw-9-3" class="cw"><span class="cw-ghost" aria-hidden="true">عشان</span><span class="cw-ink">عشان</span><span class="cw-caret"></span></span></div></div>
+      <!-- 10: 19.90 -> 21.94 -->
+      <div id="cap-10" class="cap-group" data-layout-allow-caption-zone><div class="cap-text" data-layout-allow-caption-zone><span id="cw-10-0" class="cw"><span class="cw-ghost" aria-hidden="true">العميل</span><span class="cw-ink">العميل</span><span class="cw-caret"></span></span><span id="cw-10-1" class="cw"><span class="cw-ghost" aria-hidden="true">يفهمك</span><span class="cw-ink">يفهمك</span><span class="cw-caret"></span></span><span id="cw-10-2" class="cw"><span class="cw-ghost" aria-hidden="true">ويلاقيك</span><span class="cw-ink">ويلاقيك</span><span class="cw-caret"></span></span><span id="cw-10-3" class="cw kw kw-mint"><span class="cw-ghost" aria-hidden="true">بسرعة</span><span class="cw-ink">بسرعة</span><span class="cw-caret"></span></span></div></div>
+      <!-- 11: 21.94 -> 24.12 -->
+      <div id="cap-11" class="cap-group" data-layout-allow-caption-zone><div class="cap-text" data-layout-allow-caption-zone><span id="cw-11-0" class="cw kw kw-gold"><span class="cw-ghost" aria-hidden="true">تالت</span><span class="cw-ink">تالت</span><span class="cw-caret"></span></span><span id="cw-11-1" class="cw kw kw-gold"><span class="cw-ghost" aria-hidden="true">حاجة</span><span class="cw-ink">حاجة</span><span class="cw-caret"></span></span><span id="cw-11-2" class="cw kw kw-azure"><span class="cw-ghost" aria-hidden="true">قصير</span><span class="cw-ink">قصير</span><span class="cw-caret"></span></span><span id="cw-11-3" class="cw kw kw-azure"><span class="cw-ghost" aria-hidden="true">وسهل</span><span class="cw-ink">وسهل</span><span class="cw-caret"></span></span></div></div>
+      <!-- 12: 24.12 -> 26.16 -->
+      <div id="cap-12" class="cap-group" data-layout-allow-caption-zone><div class="cap-text" data-layout-allow-caption-zone><span id="cw-12-0" class="cw"><span class="cw-ghost" aria-hidden="true">زي</span><span class="cw-ink">زي</span><span class="cw-caret"></span></span><span id="cw-12-1" class="cw kw kw-gold mono cw-ltr"><span class="cw-ghost" aria-hidden="true">Nike</span><span class="cw-ink">Nike</span><span class="cw-caret"></span></span><span id="cw-12-2" class="cw kw kw-azure mono cw-ltr"><span class="cw-ghost" aria-hidden="true">Uber</span><span class="cw-ink">Uber</span><span class="cw-caret"></span></span><span id="cw-12-3" class="cw kw kw-mint mono cw-ltr"><span class="cw-ghost" aria-hidden="true">Zain</span><span class="cw-ink">Zain</span><span class="cw-caret"></span></span></div></div>
+      <!-- 13: 26.16 -> 27.56 -->
+      <div id="cap-13" class="cap-group" data-layout-allow-caption-zone><div class="cap-text" data-layout-allow-caption-zone><span id="cw-13-0" class="cw"><span class="cw-ghost" aria-hidden="true">أي</span><span class="cw-ink">أي</span><span class="cw-caret"></span></span><span id="cw-13-1" class="cw"><span class="cw-ghost" aria-hidden="true">حد</span><span class="cw-ink">حد</span><span class="cw-caret"></span></span><span id="cw-13-2" class="cw"><span class="cw-ghost" aria-hidden="true">يكتبه</span><span class="cw-ink">يكتبه</span><span class="cw-caret"></span></span><span id="cw-13-3" class="cw kw kw-mint"><span class="cw-ghost" aria-hidden="true">صح</span><span class="cw-ink">صح</span><span class="cw-caret"></span></span></div></div>
+      <!-- 14: 27.56 -> 29.24 -->
+      <div id="cap-14" class="cap-group" data-layout-allow-caption-zone><div class="cap-text" data-layout-allow-caption-zone><span id="cw-14-0" class="cw kw kw-gold"><span class="cw-ghost" aria-hidden="true">رابع</span><span class="cw-ink">رابع</span><span class="cw-caret"></span></span><span id="cw-14-1" class="cw kw kw-gold"><span class="cw-ghost" aria-hidden="true">حاجة</span><span class="cw-ink">حاجة</span><span class="cw-caret"></span></span><span id="cw-14-2" class="cw kw kw-crimson mono cw-ltr"><span class="cw-ghost" aria-hidden="true">Protective</span><span class="cw-ink">Protective</span><span class="cw-caret"></span></span></div></div>
+      <!-- 15: 29.24 -> 30.56 -->
+      <div id="cap-15" class="cap-group" data-layout-allow-caption-zone><div class="cap-text" data-layout-allow-caption-zone><span id="cw-15-0" class="cw"><span class="cw-ghost" aria-hidden="true">دوّر</span><span class="cw-ink">دوّر</span><span class="cw-caret"></span></span><span id="cw-15-1" class="cw"><span class="cw-ghost" aria-hidden="true">في</span><span class="cw-ink">في</span><span class="cw-caret"></span></span><span id="cw-15-2" class="cw"><span class="cw-ghost" aria-hidden="true">العلامات</span><span class="cw-ink">العلامات</span><span class="cw-caret"></span></span><span id="cw-15-3" class="cw"><span class="cw-ghost" aria-hidden="true">التجارية</span><span class="cw-ink">التجارية</span><span class="cw-caret"></span></span></div></div>
+      <!-- 16: 30.56 -> 32.72 -->
+      <div id="cap-16" class="cap-group" data-layout-allow-caption-zone><div class="cap-text" data-layout-allow-caption-zone><span id="cw-16-0" class="cw kw kw-gold"><span class="cw-ghost" aria-hidden="true">بمصر</span><span class="cw-ink">بمصر</span><span class="cw-caret"></span></span><span id="cw-16-1" class="cw"><span class="cw-ghost" aria-hidden="true">أو</span><span class="cw-ink">أو</span><span class="cw-caret"></span></span><span id="cw-16-2" class="cw kw kw-azure mono cw-ltr"><span class="cw-ghost" aria-hidden="true">WIPO</span><span class="cw-ink">WIPO</span><span class="cw-caret"></span></span><span id="cw-16-3" class="cw"><span class="cw-ghost" aria-hidden="true">الأول</span><span class="cw-ink">الأول</span><span class="cw-caret"></span></span></div></div>
+      <!-- 17: 32.72 -> 33.62 -->
+      <div id="cap-17" class="cap-group" data-layout-allow-caption-zone><div class="cap-text" data-layout-allow-caption-zone><span id="cw-17-0" class="cw"><span class="cw-ghost" aria-hidden="true">الدومين</span><span class="cw-ink">الدومين</span><span class="cw-caret"></span></span><span id="cw-17-1" class="cw kw kw-mint"><span class="cw-ghost" aria-hidden="true">بيتعوّض</span><span class="cw-ink">بيتعوّض</span><span class="cw-caret"></span></span></div></div>
+      <!-- 18: 33.62 -> 35.74 -->
+      <div id="cap-18" class="cap-group" data-layout-allow-caption-zone><div class="cap-text" data-layout-allow-caption-zone><span id="cw-18-0" class="cw"><span class="cw-ghost" aria-hidden="true">لكن</span><span class="cw-ink">لكن</span><span class="cw-caret"></span></span><span id="cw-18-1" class="cw"><span class="cw-ghost" aria-hidden="true">الاسم</span><span class="cw-ink">الاسم</span><span class="cw-caret"></span></span><span id="cw-18-2" class="cw kw kw-crimson"><span class="cw-ghost" aria-hidden="true">المسجّل</span><span class="cw-ink">المسجّل</span><span class="cw-caret"></span></span><span id="cw-18-3" class="cw kw kw-crimson"><span class="cw-ghost" aria-hidden="true">لأ!</span><span class="cw-ink">لأ!</span><span class="cw-caret"></span></span></div></div>
+      <!-- 19: 35.74 -> 38.22 -->
+      <div id="cap-19" class="cap-group" data-layout-allow-caption-zone><div class="cap-text" data-layout-allow-caption-zone><span id="cw-19-0" class="cw kw kw-gold"><span class="cw-ghost" aria-hidden="true">خامس</span><span class="cw-ink">خامس</span><span class="cw-caret"></span></span><span id="cw-19-1" class="cw kw kw-gold"><span class="cw-ghost" aria-hidden="true">حاجة</span><span class="cw-ink">حاجة</span><span class="cw-caret"></span></span><span id="cw-19-2" class="cw kw kw-azure"><span class="cw-ghost" aria-hidden="true">الدومين</span><span class="cw-ink">الدومين</span><span class="cw-caret"></span></span><span id="cw-19-3" class="cw kw kw-azure"><span class="cw-ghost" aria-hidden="true">والسوشيال</span><span class="cw-ink">والسوشيال</span><span class="cw-caret"></span></span></div></div>
+      <!-- 20: 38.22 -> 40.70 -->
+      <div id="cap-20" class="cap-group" data-layout-allow-caption-zone><div class="cap-text" data-layout-allow-caption-zone><span id="cw-20-0" class="cw"><span class="cw-ghost" aria-hidden="true">ابدأ</span><span class="cw-ink">ابدأ</span><span class="cw-caret"></span></span><span id="cw-20-1" class="cw kw kw-gold mono cw-ltr"><span class="cw-ghost" aria-hidden="true">.com</span><span class="cw-ink">.com</span><span class="cw-caret"></span></span><span id="cw-20-2" class="cw"><span class="cw-ghost" aria-hidden="true">أو</span><span class="cw-ink">أو</span><span class="cw-caret"></span></span><span id="cw-20-3" class="cw kw kw-azure mono cw-ltr"><span class="cw-ghost" aria-hidden="true">.ai</span><span class="cw-ink">.ai</span><span class="cw-caret"></span></span><span id="cw-20-4" class="cw kw kw-mint mono cw-ltr"><span class="cw-ghost" aria-hidden="true">.io</span><span class="cw-ink">.io</span><span class="cw-caret"></span></span></div></div>
+      <!-- 21: 40.70 -> 42.14 -->
+      <div id="cap-21" class="cap-group" data-layout-allow-caption-zone><div class="cap-text" data-layout-allow-caption-zone><span id="cw-21-0" class="cw"><span class="cw-ghost" aria-hidden="true">للـ</span><span class="cw-ink">للـ</span><span class="cw-caret"></span></span><span id="cw-21-1" class="cw kw kw-azure mono cw-ltr"><span class="cw-ghost" aria-hidden="true">Tech</span><span class="cw-ink">Tech</span><span class="cw-caret"></span></span><span id="cw-21-2" class="cw"><span class="cw-ghost" aria-hidden="true">والـ</span><span class="cw-ink">والـ</span><span class="cw-caret"></span></span><span id="cw-21-3" class="cw kw kw-azure mono cw-ltr"><span class="cw-ghost" aria-hidden="true">SaaS</span><span class="cw-ink">SaaS</span><span class="cw-caret"></span></span></div></div>
+      <!-- 22: 42.14 -> 44.34 -->
+      <div id="cap-22" class="cap-group" data-layout-allow-caption-zone><div class="cap-text" data-layout-allow-caption-zone><span id="cw-22-0" class="cw kw kw-mint"><span class="cw-ghost" aria-hidden="true">وافحصه</span><span class="cw-ink">وافحصه</span><span class="cw-caret"></span></span><span id="cw-22-1" class="cw"><span class="cw-ghost" aria-hidden="true">على</span><span class="cw-ink">على</span><span class="cw-caret"></span></span><span id="cw-22-2" class="cw kw kw-gold"><span class="cw-ghost" aria-hidden="true">موقعنا</span><span class="cw-ink">موقعنا</span><span class="cw-caret"></span></span><span id="cw-22-3" class="cw"><span class="cw-ghost" aria-hidden="true">وكل</span><span class="cw-ink">وكل</span><span class="cw-caret"></span></span><span id="cw-22-4" class="cw"><span class="cw-ghost" aria-hidden="true">المنصات</span><span class="cw-ink">المنصات</span><span class="cw-caret"></span></span></div></div>
+      <!-- 23: 44.34 -> 46.60 -->
+      <div id="cap-23" class="cap-group" data-layout-allow-caption-zone><div class="cap-text" data-layout-allow-caption-zone><span id="cw-23-0" class="cw"><span class="cw-ghost" aria-hidden="true">اعمل</span><span class="cw-ink">اعمل</span><span class="cw-caret"></span></span><span id="cw-23-1" class="cw kw kw-gold"><span class="cw-ghost" aria-hidden="true">سيف</span><span class="cw-ink">سيف</span><span class="cw-caret"></span></span><span id="cw-23-2" class="cw"><span class="cw-ghost" aria-hidden="true">للفيديو</span><span class="cw-ink">للفيديو</span><span class="cw-caret"></span></span><span id="cw-23-3" class="cw"><span class="cw-ghost" aria-hidden="true">عشان</span><span class="cw-ink">عشان</span><span class="cw-caret"></span></span><span id="cw-23-4" class="cw kw kw-mint"><span class="cw-ghost" aria-hidden="true">ترجع له</span><span class="cw-ink">ترجع له</span><span class="cw-caret"></span></span></div></div>
+      <!-- 24: 46.60 -> 47.76 -->
+      <div id="cap-24" class="cap-group" data-layout-allow-caption-zone><div class="cap-text" data-layout-allow-caption-zone><span id="cw-24-0" class="cw"><span class="cw-ghost" aria-hidden="true">وقت</span><span class="cw-ink">وقت</span><span class="cw-caret"></span></span><span id="cw-24-1" class="cw"><span class="cw-ghost" aria-hidden="true">ما</span><span class="cw-ink">ما</span><span class="cw-caret"></span></span><span id="cw-24-2" class="cw"><span class="cw-ghost" aria-hidden="true">تختار</span><span class="cw-ink">تختار</span><span class="cw-caret"></span></span><span id="cw-24-3" class="cw kw kw-gold"><span class="cw-ghost" aria-hidden="true">اسمك</span><span class="cw-ink">اسمك</span><span class="cw-caret"></span></span></div></div>
+      <!-- 25: 47.76 -> 49.60 -->
+      <div id="cap-25" class="cap-group" data-layout-allow-caption-zone><div class="cap-text" data-layout-allow-caption-zone><span id="cw-25-0" class="cw kw kw-gold"><span class="cw-ghost" aria-hidden="true">وابعته</span><span class="cw-ink">وابعته</span><span class="cw-caret"></span></span><span id="cw-25-1" class="cw"><span class="cw-ghost" aria-hidden="true">لصاحبك</span><span class="cw-ink">لصاحبك</span><span class="cw-caret"></span></span><span id="cw-25-2" class="cw"><span class="cw-ghost" aria-hidden="true">اللي</span><span class="cw-ink">اللي</span><span class="cw-caret"></span></span><span id="cw-25-3" class="cw"><span class="cw-ghost" aria-hidden="true">بيجهز</span><span class="cw-ink">بيجهز</span><span class="cw-caret"></span></span></div></div>
+      <!-- 26: 49.60 -> 51.76 -->
+      <div id="cap-26" class="cap-group" data-layout-allow-caption-zone><div class="cap-text" data-layout-allow-caption-zone><span id="cw-26-0" class="cw"><span class="cw-ghost" aria-hidden="true">يبدأ</span><span class="cw-ink">يبدأ</span><span class="cw-caret"></span></span><span id="cw-26-1" class="cw kw kw-azure"><span class="cw-ghost" aria-hidden="true">بيزنس</span><span class="cw-ink">بيزنس</span><span class="cw-caret"></span></span><span id="cw-26-2" class="cw"><span class="cw-ghost" aria-hidden="true">أو</span><span class="cw-ink">أو</span><span class="cw-caret"></span></span><span id="cw-26-3" class="cw kw kw-crimson"><span class="cw-ghost" aria-hidden="true">براند</span><span class="cw-ink">براند</span><span class="cw-caret"></span></span><span id="cw-26-4" class="cw"><span class="cw-ghost" aria-hidden="true">جديد</span><span class="cw-ink">جديد</span><span class="cw-caret"></span></span></div></div>
+      <!-- 27: 51.76 -> 53.46 -->
+      <div id="cap-27" class="cap-group" data-layout-allow-caption-zone><div class="cap-text" data-layout-allow-caption-zone><span id="cw-27-0" class="cw"><span class="cw-ghost" aria-hidden="true">واتأكد</span><span class="cw-ink">واتأكد</span><span class="cw-caret"></span></span><span id="cw-27-1" class="cw"><span class="cw-ghost" aria-hidden="true">إنك</span><span class="cw-ink">إنك</span><span class="cw-caret"></span></span><span id="cw-27-2" class="cw"><span class="cw-ghost" aria-hidden="true">عامل</span><span class="cw-ink">عامل</span><span class="cw-caret"></span></span><span id="cw-27-3" class="cw kw kw-gold"><span class="cw-ghost" aria-hidden="true">فولو</span><span class="cw-ink">فولو</span><span class="cw-caret"></span></span></div></div>
+      <!-- 28: 53.46 -> 55.68 -->
+      <div id="cap-28" class="cap-group" data-layout-allow-caption-zone><div class="cap-text" data-layout-allow-caption-zone><span id="cw-28-0" class="cw"><span class="cw-ghost" aria-hidden="true">واكتب</span><span class="cw-ink">واكتب</span><span class="cw-caret"></span></span><span id="cw-28-1" class="cw"><span class="cw-ghost" aria-hidden="true">كلمة</span><span class="cw-ink">كلمة</span><span class="cw-caret"></span></span><span id="cw-28-2" class="cw kw kw-crimson"><span class="cw-ghost" aria-hidden="true">«براند»</span><span class="cw-ink">«براند»</span><span class="cw-caret"></span></span><span id="cw-28-3" class="cw kw kw-gold"><span class="cw-ghost" aria-hidden="true">في الكومنتات</span><span class="cw-ink">في الكومنتات</span><span class="cw-caret"></span></span></div></div>
+      <!-- 29: 55.68 -> 57.62 -->
+      <div id="cap-29" class="cap-group" data-layout-allow-caption-zone><div class="cap-text" data-layout-allow-caption-zone><span id="cw-29-0" class="cw"><span class="cw-ghost" aria-hidden="true">وهبعتلك</span><span class="cw-ink">وهبعتلك</span><span class="cw-caret"></span></span><span id="cw-29-1" class="cw"><span class="cw-ghost" aria-hidden="true">في رسالة</span><span class="cw-ink">في رسالة</span><span class="cw-caret"></span></span><span id="cw-29-2" class="cw kw kw-gold"><span class="cw-ghost" aria-hidden="true">كتاب</span><span class="cw-ink">كتاب</span><span class="cw-caret"></span></span><span id="cw-29-3" class="cw kw kw-gold"><span class="cw-ghost" aria-hidden="true">مجاني</span><span class="cw-ink">مجاني</span><span class="cw-caret"></span></span></div></div>
+      <!-- 30: 57.62 -> 59.16 -->
+      <div id="cap-30" class="cap-group" data-layout-allow-caption-zone><div class="cap-text" data-layout-allow-caption-zone><span id="cw-30-0" class="cw"><span class="cw-ghost" aria-hidden="true">فيه</span><span class="cw-ink">فيه</span><span class="cw-caret"></span></span><span id="cw-30-1" class="cw kw kw-mint"><span class="cw-ghost" aria-hidden="true">أربع</span><span class="cw-ink">أربع</span><span class="cw-caret"></span></span><span id="cw-30-2" class="cw kw kw-mint"><span class="cw-ghost" aria-hidden="true">شروط</span><span class="cw-ink">شروط</span><span class="cw-caret"></span></span><span id="cw-30-3" class="cw"><span class="cw-ghost" aria-hidden="true">زيادة</span><span class="cw-ink">زيادة</span><span class="cw-caret"></span></span></div></div>
+      <!-- 31: 59.16 -> 60.66 -->
+      <div id="cap-31" class="cap-group" data-layout-allow-caption-zone><div class="cap-text" data-layout-allow-caption-zone><span id="cw-31-0" class="cw"><span class="cw-ghost" aria-hidden="true">ولينك</span><span class="cw-ink">ولينك</span><span class="cw-caret"></span></span><span id="cw-31-1" class="cw"><span class="cw-ghost" aria-hidden="true">أداة</span><span class="cw-ink">أداة</span><span class="cw-caret"></span></span><span id="cw-31-2" class="cw kw kw-gold"><span class="cw-ghost" aria-hidden="true">فحص</span><span class="cw-ink">فحص</span><span class="cw-caret"></span></span><span id="cw-31-3" class="cw kw kw-gold"><span class="cw-ghost" aria-hidden="true">الدومين</span><span class="cw-ink">الدومين</span><span class="cw-caret"></span></span></div></div>
+      <!-- 32: 60.66 -> 62.60 -->
+      <div id="cap-32" class="cap-group" data-layout-allow-caption-zone><div class="cap-text" data-layout-allow-caption-zone><span id="cw-32-0" class="cw"><span class="cw-ghost" aria-hidden="true">وطريقة</span><span class="cw-ink">وطريقة</span><span class="cw-caret"></span></span><span id="cw-32-1" class="cw"><span class="cw-ghost" aria-hidden="true">فحص</span><span class="cw-ink">فحص</span><span class="cw-caret"></span></span><span id="cw-32-2" class="cw kw kw-azure"><span class="cw-ghost" aria-hidden="true">العلامات</span><span class="cw-ink">العلامات</span><span class="cw-caret"></span></span><span id="cw-32-3" class="cw kw kw-azure"><span class="cw-ghost" aria-hidden="true">التجارية</span><span class="cw-ink">التجارية</span><span class="cw-caret"></span></span></div></div>
+      <!-- 33: 62.60 -> 63.96 -->
+      <div id="cap-33" class="cap-group" data-layout-allow-caption-zone><div class="cap-text" data-layout-allow-caption-zone><span id="cw-33-0" class="cw kw kw-mint"><span class="cw-ghost" aria-hidden="true">خطوة</span><span class="cw-ink">خطوة</span><span class="cw-caret"></span></span><span id="cw-33-1" class="cw kw kw-mint"><span class="cw-ghost" aria-hidden="true">بخطوة</span><span class="cw-ink">بخطوة</span><span class="cw-caret"></span></span></div></div>
+      <!-- 34: 63.96 -> 65.82 -->
+      <div id="cap-34" class="cap-group" data-layout-allow-caption-zone><div class="cap-text" data-layout-allow-caption-zone><span id="cw-34-0" class="cw kw kw-gold"><span class="cw-ghost" aria-hidden="true">وتابعني</span><span class="cw-ink">وتابعني</span><span class="cw-caret"></span></span><span id="cw-34-1" class="cw"><span class="cw-ghost" aria-hidden="true">كمان</span><span class="cw-ink">كمان</span><span class="cw-caret"></span></span><span id="cw-34-2" class="cw"><span class="cw-ghost" aria-hidden="true">عشان</span><span class="cw-ink">عشان</span><span class="cw-caret"></span></span><span id="cw-34-3" class="cw kw kw-crimson"><span class="cw-ghost" aria-hidden="true">الفيديو الجاي</span><span class="cw-ink">الفيديو الجاي</span><span class="cw-caret"></span></span></div></div>
+      <!-- 35: 65.82 -> 68.66 -->
+      <div id="cap-35" class="cap-group" data-layout-allow-caption-zone><div class="cap-text" data-layout-allow-caption-zone><span id="cw-35-0" class="cw"><span class="cw-ghost" aria-hidden="true">هديك</span><span class="cw-ink">هديك</span><span class="cw-caret"></span></span><span id="cw-35-1" class="cw kw kw-gold"><span class="cw-ghost" aria-hidden="true">حاجتين</span><span class="cw-ink">حاجتين</span><span class="cw-caret"></span></span><span id="cw-35-2" class="cw"><span class="cw-ghost" aria-hidden="true">هيوفروا</span><span class="cw-ink">هيوفروا</span><span class="cw-caret"></span></span><span id="cw-35-3" class="cw"><span class="cw-ghost" aria-hidden="true">عليك</span><span class="cw-ink">عليك</span><span class="cw-caret"></span></span><span id="cw-35-4" class="cw kw kw-mint"><span class="cw-ghost" aria-hidden="true">كتير</span><span class="cw-ink">كتير</span><span class="cw-caret"></span></span></div></div>
+      <!-- 36: 68.66 -> 70.56 -->
+      <div id="cap-36" class="cap-group" data-layout-allow-caption-zone><div class="cap-text" data-layout-allow-caption-zone><span id="cw-36-0" class="cw kw kw-gold"><span class="cw-ghost" aria-hidden="true">أول</span><span class="cw-ink">أول</span><span class="cw-caret"></span></span><span id="cw-36-1" class="cw kw kw-gold"><span class="cw-ghost" aria-hidden="true">حاجة</span><span class="cw-ink">حاجة</span><span class="cw-caret"></span></span><span id="cw-36-2" class="cw"><span class="cw-ghost" aria-hidden="true">موقع</span><span class="cw-ink">موقع</span><span class="cw-caret"></span></span><span id="cw-36-3" class="cw"><span class="cw-ghost" aria-hidden="true">تحجز منه</span><span class="cw-ink">تحجز منه</span><span class="cw-caret"></span></span></div></div>
+      <!-- 37: 70.56 -> 72.40 -->
+      <div id="cap-37" class="cap-group" data-layout-allow-caption-zone><div class="cap-text" data-layout-allow-caption-zone><span id="cw-37-0" class="cw"><span class="cw-ghost" aria-hidden="true">الدومين</span><span class="cw-ink">الدومين</span><span class="cw-caret"></span></span><span id="cw-37-1" class="cw kw kw-mint"><span class="cw-ghost" aria-hidden="true">ببلاش</span><span class="cw-ink">ببلاش</span><span class="cw-caret"></span></span><span id="cw-37-2" class="cw kw kw-mint"><span class="cw-ghost" aria-hidden="true">خالص</span><span class="cw-ink">خالص</span><span class="cw-caret"></span></span></div></div>
+      <!-- 38: 72.40 -> 74.66 -->
+      <div id="cap-38" class="cap-group" data-layout-allow-caption-zone><div class="cap-text" data-layout-allow-caption-zone><span id="cw-38-0" class="cw kw kw-gold"><span class="cw-ghost" aria-hidden="true">وتاني</span><span class="cw-ink">وتاني</span><span class="cw-caret"></span></span><span id="cw-38-1" class="cw kw kw-gold"><span class="cw-ghost" aria-hidden="true">حاجة</span><span class="cw-ink">حاجة</span><span class="cw-caret"></span></span><span id="cw-38-2" class="cw"><span class="cw-ghost" aria-hidden="true">موقع</span><span class="cw-ink">موقع</span><span class="cw-caret"></span></span><span id="cw-38-3" class="cw"><span class="cw-ghost" aria-hidden="true">تاني</span><span class="cw-ink">تاني</span><span class="cw-caret"></span></span><span id="cw-38-4" class="cw"><span class="cw-ghost" aria-hidden="true">تحجز منه</span><span class="cw-ink">تحجز منه</span><span class="cw-caret"></span></span></div></div>
+      <!-- 39: 74.66 -> 77.07 -->
+      <div id="cap-39" class="cap-group" data-layout-allow-caption-zone><div class="cap-text" data-layout-allow-caption-zone><span id="cw-39-0" class="cw"><span class="cw-ghost" aria-hidden="true">دومين</span><span class="cw-ink">دومين</span><span class="cw-caret"></span></span><span id="cw-39-1" class="cw"><span class="cw-ghost" aria-hidden="true">رسمي</span><span class="cw-ink">رسمي</span><span class="cw-caret"></span></span><span id="cw-39-2" class="cw kw kw-gold"><span class="cw-ghost" aria-hidden="true">بـ 3</span><span class="cw-ink">بـ 3</span><span class="cw-caret"></span></span><span id="cw-39-3" class="cw kw kw-gold"><span class="cw-ghost" aria-hidden="true">دولار</span><span class="cw-ink">دولار</span><span class="cw-caret"></span></span><span id="cw-39-4" class="cw kw kw-crimson"><span class="cw-ghost" aria-hidden="true">بس!</span><span class="cw-ink">بس!</span><span class="cw-caret"></span></span></div></div>
     </div>
   </div>
   <script>
     const tl = gsap.timeline({ paused: true });
     const CAP_SPEC = [
-      [0,  0.00, 2.84, [[0, 0.00, 0.26], [1, 0.26, 0.72], [2, 0.72, 1.08], [3, 1.08, 1.76], [4, 1.76, 2.24], [5, 2.24, 2.84]]],
-      [1,  2.84, 4.20, [[0, 2.84, 3.28], [1, 3.28, 3.72], [2, 3.72, 4.20]]],
-      [2,  4.20, 6.24, [[0, 4.20, 4.76], [1, 4.76, 5.12], [2, 5.12, 5.48], [3, 5.48, 5.92], [4, 5.92, 6.24]]],
-      [3,  6.24, 7.88, [[0, 6.24, 6.60], [1, 6.60, 6.74], [2, 6.74, 7.04], [3, 7.04, 7.34], [4, 7.34, 7.88]]],
-      [4,  7.88, 11.06, [[0, 7.88, 8.42], [1, 8.42, 8.98], [2, 8.98, 9.38], [3, 9.38, 10.02], [4, 10.02, 10.46], [5, 10.46, 11.06]]],
-      [5,  11.06, 13.82, [[0, 11.06, 11.58], [1, 11.58, 11.74], [2, 11.74, 12.16], [3, 12.16, 12.56], [4, 12.56, 13.06], [5, 13.06, 13.82]]],
-      [6,  13.82, 15.34, [[0, 13.82, 14.26], [1, 14.26, 14.66], [2, 14.66, 14.92], [3, 14.92, 15.34]]],
-      [7,  15.34, 16.48, [[0, 15.34, 15.62], [1, 15.62, 15.94], [2, 15.94, 16.48]]],
-      [8,  16.48, 18.28, [[0, 16.48, 17.12], [1, 17.12, 17.56], [2, 17.56, 18.28]]],
-      [9,  18.28, 19.92, [[0, 18.28, 18.84], [1, 18.84, 19.02], [2, 19.02, 19.64], [3, 19.64, 19.92]]],
-      [10, 19.92, 21.68, [[0, 19.92, 20.24], [1, 20.24, 20.76], [2, 20.76, 21.20], [3, 21.20, 21.68]]],
-      [11, 21.68, 24.04, [[0, 21.68, 22.18], [1, 22.18, 22.76], [2, 22.76, 23.28], [3, 23.28, 24.04]]],
-      [12, 24.04, 25.88, [[0, 24.04, 24.36], [1, 24.36, 24.84], [2, 24.84, 25.44], [3, 25.44, 25.88]]],
-      [13, 25.88, 27.26, [[0, 25.88, 26.34], [1, 26.34, 26.66], [2, 26.66, 27.04], [3, 27.04, 27.26]]],
-      [14, 27.26, 29.12, [[0, 27.26, 27.90], [1, 27.90, 28.36], [2, 28.36, 29.12]]],
-      [15, 29.12, 30.58, [[0, 29.12, 29.64], [1, 29.64, 29.78], [2, 29.78, 30.14], [3, 30.14, 30.58]]],
-      [16, 30.58, 32.48, [[0, 30.58, 30.98], [1, 30.98, 31.16], [2, 31.16, 32.10], [3, 32.10, 32.48]]],
-      [17, 32.48, 33.58, [[0, 32.48, 33.12], [1, 33.12, 33.58]]],
-      [18, 33.58, 35.36, [[0, 33.58, 33.98], [1, 33.98, 34.40], [2, 34.40, 34.94], [3, 34.94, 35.36]]],
-      [19, 35.36, 38.18, [[0, 35.36, 36.12], [1, 36.12, 36.60], [2, 36.60, 37.26], [3, 37.26, 38.18]]],
-      [20, 38.18, 40.78, [[0, 38.18, 38.50], [1, 38.50, 39.08], [2, 39.08, 39.34], [3, 39.34, 39.80], [4, 39.80, 40.78]]],
-      [21, 40.78, 41.82, [[0, 40.78, 40.90], [1, 40.90, 41.24], [2, 41.24, 41.40], [3, 41.40, 41.82]]],
-      [22, 41.82, 44.10, [[0, 41.82, 42.48], [1, 42.48, 42.58], [2, 42.58, 43.08], [3, 43.08, 43.44], [4, 43.44, 44.10]]],
-      [23, 44.10, 45.54, [[0, 44.10, 44.48], [1, 44.48, 44.74], [2, 44.74, 45.02], [3, 45.02, 45.54]]],
-      [24, 45.54, 46.76, [[0, 45.54, 45.92], [1, 45.92, 46.24], [2, 46.24, 46.76]]],
-      [25, 46.76, 48.40, [[0, 46.76, 47.20], [1, 47.20, 47.58], [2, 47.58, 47.62], [3, 47.62, 48.40]]]
+      [0,  0.00,  2.84, [[0, 0.00, 0.26], [1, 0.26, 0.62], [2, 0.62, 1.06], [3, 1.06, 1.78], [4, 1.78, 2.24], [5, 2.24, 2.84]]],
+      [1,  2.84,  4.44, [[0, 2.84, 3.28], [1, 3.28, 3.72], [2, 3.72, 4.44]]],
+      [2,  4.44,  6.26, [[0, 4.44, 4.76], [1, 4.76, 5.00], [2, 5.00, 5.48], [3, 5.48, 5.92], [4, 5.92, 6.26]]],
+      [3,  6.26,  8.20, [[0, 6.26, 6.60], [1, 6.60, 6.74], [2, 6.74, 7.04], [3, 7.04, 7.28], [4, 7.28, 7.88]]],
+      [4,  8.20, 11.14, [[0, 8.20, 8.42], [1, 8.42, 8.98], [2, 8.98, 9.40], [3, 9.40, 9.96], [4, 9.96, 10.44], [5, 10.44, 11.14]]],
+      [5, 11.14, 13.86, [[0, 11.14, 11.58], [1, 11.58, 11.74], [2, 11.74, 12.16], [3, 12.16, 12.78], [4, 12.78, 13.04], [5, 13.04, 13.86]]],
+      [6, 13.86, 15.30, [[0, 13.86, 14.26], [1, 14.26, 14.50], [2, 14.50, 14.92], [3, 14.92, 15.30]]],
+      [7, 15.30, 16.86, [[0, 15.30, 15.62], [1, 15.62, 15.94], [2, 15.94, 16.86]]],
+      [8, 16.86, 18.50, [[0, 16.86, 17.12], [1, 17.12, 17.56], [2, 17.56, 18.50]]],
+      [9, 18.50, 19.90, [[0, 18.50, 18.84], [1, 18.84, 19.02], [2, 19.02, 19.60], [3, 19.60, 19.90]]],
+      [10, 19.90, 21.94, [[0, 19.90, 20.28], [1, 20.28, 20.82], [2, 20.82, 21.38], [3, 21.38, 21.94]]],
+      [11, 21.94, 24.12, [[0, 21.94, 22.20], [1, 22.20, 22.72], [2, 22.72, 23.28], [3, 23.28, 24.12]]],
+      [12, 24.12, 26.16, [[0, 24.12, 24.36], [1, 24.36, 25.00], [2, 25.00, 25.58], [3, 25.58, 26.16]]],
+      [13, 26.16, 27.56, [[0, 26.16, 26.36], [1, 26.36, 26.64], [2, 26.64, 27.04], [3, 27.04, 27.56]]],
+      [14, 27.56, 29.24, [[0, 27.56, 27.92], [1, 27.92, 28.36], [2, 28.36, 29.24]]],
+      [15, 29.24, 30.56, [[0, 29.24, 29.64], [1, 29.64, 29.78], [2, 29.78, 30.14], [3, 30.14, 30.56]]],
+      [16, 30.56, 32.72, [[0, 30.56, 31.02], [1, 31.02, 31.16], [2, 31.16, 32.06], [3, 32.06, 32.72]]],
+      [17, 32.72, 33.62, [[0, 32.72, 33.12], [1, 33.12, 33.62]]],
+      [18, 33.62, 35.74, [[0, 33.62, 34.00], [1, 34.00, 34.40], [2, 34.40, 34.94], [3, 34.94, 35.74]]],
+      [19, 35.74, 38.22, [[0, 35.74, 36.12], [1, 36.12, 36.58], [2, 36.58, 37.26], [3, 37.26, 38.22]]],
+      [20, 38.22, 40.70, [[0, 38.22, 38.52], [1, 38.52, 39.12], [2, 39.12, 39.34], [3, 39.34, 39.88], [4, 39.88, 40.70]]],
+      [21, 40.70, 42.14, [[0, 40.70, 40.92], [1, 40.92, 41.22], [2, 41.22, 41.52], [3, 41.52, 42.14]]],
+      [22, 42.14, 44.34, [[0, 42.14, 42.48], [1, 42.48, 42.58], [2, 42.58, 43.08], [3, 43.08, 43.44], [4, 43.44, 44.34]]],
+      [23, 44.34, 46.60, [[0, 44.34, 44.64], [1, 44.64, 44.88], [2, 44.88, 45.44], [3, 45.44, 45.74], [4, 45.74, 46.60]]],
+      [24, 46.60, 47.76, [[0, 46.60, 46.78], [1, 46.78, 46.92], [2, 46.92, 47.28], [3, 47.28, 47.76]]],
+      [25, 47.76, 49.60, [[0, 47.76, 48.44], [1, 48.44, 48.92], [2, 48.92, 49.12], [3, 49.12, 49.60]]],
+      [26, 49.60, 51.76, [[0, 49.60, 49.96], [1, 49.96, 50.42], [2, 50.42, 50.60], [3, 50.60, 50.96], [4, 50.96, 51.76]]],
+      [27, 51.76, 53.46, [[0, 51.76, 52.28], [1, 52.28, 52.52], [2, 52.52, 52.72], [3, 52.72, 53.46]]],
+      [28, 53.46, 55.68, [[0, 53.46, 53.78], [1, 53.78, 54.22], [2, 54.22, 54.64], [3, 54.64, 55.68]]],
+      [29, 55.68, 57.62, [[0, 55.68, 56.06], [1, 56.06, 56.74], [2, 56.74, 57.06], [3, 57.06, 57.62]]],
+      [30, 57.62, 59.16, [[0, 57.62, 57.74], [1, 57.74, 58.24], [2, 58.24, 58.56], [3, 58.56, 59.16]]],
+      [31, 59.16, 60.66, [[0, 59.16, 59.50], [1, 59.50, 59.90], [2, 59.90, 60.20], [3, 60.20, 60.66]]],
+      [32, 60.66, 62.60, [[0, 60.66, 61.36], [1, 61.36, 61.70], [2, 61.70, 62.14], [3, 62.14, 62.60]]],
+      [33, 62.60, 63.96, [[0, 62.60, 63.12], [1, 63.12, 63.96]]],
+      [34, 63.96, 65.82, [[0, 63.96, 64.46], [1, 64.46, 64.88], [2, 64.88, 65.18], [3, 65.18, 65.82]]],
+      [35, 65.82, 68.66, [[0, 65.82, 66.24], [1, 66.24, 66.72], [2, 66.72, 67.40], [3, 67.40, 67.74], [4, 67.74, 68.66]]],
+      [36, 68.66, 70.56, [[0, 68.66, 68.86], [1, 68.86, 69.40], [2, 69.40, 70.02], [3, 70.02, 70.56]]],
+      [37, 70.56, 72.40, [[0, 70.56, 71.04], [1, 71.04, 71.48], [2, 71.48, 72.40]]],
+      [38, 72.40, 74.66, [[0, 72.40, 72.74], [1, 72.74, 73.18], [2, 73.18, 73.80], [3, 73.80, 74.14], [4, 74.14, 74.66]]],
+      [39, 74.66, 77.07, [[0, 74.66, 75.08], [1, 75.08, 75.48], [2, 75.48, 76.14], [3, 76.14, 76.46], [4, 76.46, 77.07]]]
     ];
+
     for (const [gid, s, e, words] of CAP_SPEC) {
-      const fadeOut = Math.max(s + 0.14, +(e - 0.06).toFixed(2));
-      tl.set("#cap-" + gid, { visibility: "visible", opacity: 1 }, s);
-      for (const [wi, ws, we] of words) {
+      const grp = "#cap-" + gid;
+      const fadeOut = Math.max(s + 0.16, +(e - 0.08).toFixed(2));
+      tl.set(grp, { visibility: "visible", opacity: 0, y: 10 }, s);
+      tl.to(grp, { opacity: 1, y: 0, duration: 0.10, ease: "power3.out" }, s);
+
+      for (let i = 0; i < words.length; i++) {
+        const [wi, ws, we] = words[i];
         const wid = "#cw-" + gid + "-" + wi;
-        gsap.set(wid, { opacity: 0.70 });
-        tl.to(wid, { opacity: 1, y: -3, duration: 0.08, ease: "power2.out" }, ws);
-        tl.to(wid, { y: 0, duration: 0.10, ease: "power2.out" }, +(ws + 0.08).toFixed(2));
+        const ink = wid + " .cw-ink";
+        const caret = wid + " .cw-caret";
+        const isLast = i === words.length - 1;
+        const nextWs = isLast ? fadeOut : words[i + 1][1];
+        const typeDur = Math.max(0.09, Math.min(0.24, +((we - ws) * 0.72).toFixed(3)));
+
+        gsap.set(wid, { opacity: 0 });
+        gsap.set(ink, { width: "0%" });
+        gsap.set(caret, { opacity: 0 });
+
+        // Typing reveal: right-to-left wipe keeps Arabic letters 100% connected
+        tl.set(wid, { opacity: 1 }, ws);
+        tl.set(caret, { opacity: 1 }, ws);
+        tl.fromTo(
+          ink,
+          { width: "0%" },
+          { width: "100%", duration: typeDur, ease: "power1.out" },
+          ws
+        );
+        // Subtle tactile typing pop on landing
+        tl.fromTo(wid, { y: 3 }, { y: 0, duration: 0.10, ease: "power2.out" }, ws);
+
+        if (!isLast) {
+          tl.set(caret, { opacity: 0 }, nextWs);
+        } else {
+          // Last word caret blinks gently until line fades out
+          const blinkAt = +(Math.min(fadeOut - 0.04, ws + typeDur + 0.14)).toFixed(3);
+          if (blinkAt > ws + typeDur) {
+            tl.set(caret, { opacity: 0 }, blinkAt);
+            const blinkOn = +(blinkAt + 0.18).toFixed(3);
+            if (blinkOn < fadeOut - 0.04) {
+              tl.set(caret, { opacity: 1 }, blinkOn);
+            }
+          }
+          tl.set(caret, { opacity: 0 }, fadeOut);
+        }
       }
-      tl.to("#cap-" + gid, { opacity: 0, duration: 0.06, ease: "power2.in" }, fadeOut);
-      tl.set("#cap-" + gid, { opacity: 0, visibility: "hidden" }, e);
+
+      tl.to(grp, { opacity: 0, y: -6, duration: 0.08, ease: "power2.in" }, fadeOut);
+      tl.set(grp, { opacity: 0, visibility: "hidden", y: 0 }, e);
     }
+
+    window.__timelines = window.__timelines || {};
     window.__timelines["captions"] = tl;
   </script>
 </template>

@@ -1,276 +1,391 @@
 <template>
   <style>
-    @font-face { font-family: 'Cairo'; src: url('assets/fonts/Cairo-Variable.ttf') format('truetype'); font-weight: 300 900; font-style: normal; }
-    @font-face { font-family: 'Aref Ruqaa'; src: url('assets/fonts/ArefRuqaa-Bold.ttf') format('truetype'); font-weight: 700; font-style: normal; }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    @font-face { font-family: 'IBM Plex Sans Arabic'; src: url('assets/fonts/IBMPlexSansArabic-Regular.ttf') format('truetype'); font-weight: 400; font-style: normal; }
+    @font-face { font-family: 'IBM Plex Sans Arabic'; src: url('assets/fonts/IBMPlexSansArabic-Medium.ttf') format('truetype'); font-weight: 500; font-style: normal; }
+    @font-face { font-family: 'IBM Plex Sans Arabic'; src: url('assets/fonts/IBMPlexSansArabic-SemiBold.ttf') format('truetype'); font-weight: 600; font-style: normal; }
+    @font-face { font-family: 'IBM Plex Sans Arabic'; src: url('assets/fonts/IBMPlexSansArabic-Bold.ttf') format('truetype'); font-weight: 700; font-style: normal; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'IBM Plex Sans Arabic', sans-serif; }
     #root {
       position: absolute; top: 0; left: 0; width: 1080px; height: 1920px;
-      background: transparent; color: #ffffff; font-family: 'Cairo', sans-serif;
+      background: transparent; color: #FFFFFF; font-family: 'IBM Plex Sans Arabic', sans-serif;
       direction: rtl; overflow: hidden;
     }
 
-    /* Corner Dot Matrices & Subtle Transparent Code Marks Over Crimson Corners */
-    .bg-dots-tr { position: absolute; top: 208px; right: 46px; width: 46px; height: 46px; z-index: 2; pointer-events: none; opacity: 0.72; }
-    .bg-dots-bl { position: absolute; bottom: 260px; left: 48px; width: 44px; height: 44px; z-index: 2; pointer-events: none; opacity: 0.56; }
-    .code-watermark {
-      position: absolute; font-family: 'JetBrains Mono', monospace; font-weight: 800;
-      color: rgba(255, 255, 255, 0.14); direction: ltr; unicode-bidi: isolate;
-      pointer-events: none; z-index: 2; letter-spacing: 0.04em;
-    }
-
-    /* Top Header Bar (Inside Crimson Top Corners, Clear of Face) */
+    /* Minimal Top-Right Step Pill (exact same IBM Plex Sans Arabic Bold) */
     .top-bar {
-      position: absolute; top: 142px; left: 56px; right: 56px;
-      display: flex; justify-content: space-between; align-items: center; z-index: 25;
-    }
-    .top-brand {
-      display: inline-flex; align-items: center; gap: 10px;
-      padding: 9px 22px; border-radius: 999px;
-      background: rgba(22, 5, 7, 0.86); border: 1.5px solid rgba(245, 166, 35, 0.48);
-      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.62);
-      direction: ltr; unicode-bidi: isolate;
-    }
-    .rd-mark { width: 28px; height: 28px; display: block; flex-shrink: 0; }
-    .rd-word {
-      font-family: 'Montserrat', 'Cairo', sans-serif; font-size: 18px; font-weight: 800;
-      letter-spacing: 0.16em; color: #ffffff; white-space: nowrap;
+      position: absolute; top: 132px; right: 64px;
+      display: flex; justify-content: flex-end; align-items: center; z-index: 25;
     }
     .step-pill {
       display: inline-flex; align-items: center; gap: 10px;
-      padding: 9px 22px; border-radius: 999px;
-      background: rgba(28, 6, 9, 0.88); border: 1.5px solid rgba(216, 30, 43, 0.65);
+      padding: 10px 24px; border-radius: 999px;
+      background: rgba(12, 13, 18, 0.90); border: 1.5px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
       direction: ltr; unicode-bidi: isolate;
     }
-    .step-dot { width: 9px; height: 9px; border-radius: 50%; background: #D81E2B; box-shadow: 0 0 12px #FF3B47; }
-    .step-code { font-family: 'JetBrains Mono', monospace; font-size: 19px; font-weight: 800; color: #F5A623; letter-spacing: 0.08em; }
+    .step-dot { width: 10px; height: 10px; border-radius: 50%; background: #D81E2B; }
+    .step-code { font-size: 22px; font-weight: 700; color: #F5A623; letter-spacing: 0.04em; }
 
-    /* Lower Translucent Crimson Motion Stage (y: 1200 .. 1450px — leaves speaker face & studio clear!) */
-    .depth-stage {
-      position: absolute; inset: 0; z-index: 6; overflow: visible;
-    }
+    /* Open Floating Stage (NO wrapper box! y: 1170..1490) */
+    .depth-stage { position: absolute; inset: 0; z-index: 12; overflow: visible; }
     .m-scene {
-      position: absolute; inset: 0; opacity: 0; visibility: hidden;
-      will-change: transform, opacity, filter;
+      position: absolute; top: 1176px; left: 56px; width: 968px; height: 306px;
+      opacity: 0; visibility: hidden; will-change: transform, opacity;
+      display: flex; align-items: flex-end; justify-content: center;
     }
 
-    /* Compact Headline Block in Lower-Mid Right Crimson Zone */
-    .head-block {
-      position: absolute; top: 1218px; right: 232px; width: 452px;
-      text-align: right; display: flex; flex-direction: column;
-      align-items: flex-start; gap: 6px; z-index: 8;
+    /* Floating Obsidian Glass Cards (exact same typography weight & color grammar as Captions) */
+    .mui-card {
+      position: relative; display: flex; align-items: center; justify-content: center; gap: 16px;
+      padding: 16px 26px; border-radius: 22px;
+      background: rgba(12, 13, 18, 0.92);
+      border: 1.5px solid rgba(255, 255, 255, 0.18);
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.62), inset 0 1px 0 rgba(255, 255, 255, 0.10);
+      overflow: hidden;
     }
-    .kicker {
-      font-size: 18px; font-weight: 800; color: #f0d7da; letter-spacing: 0.02em;
-      display: inline-flex; align-items: center; gap: 8px; direction: rtl; white-space: nowrap;
-    }
-    .kicker-en { font-family: 'JetBrains Mono', monospace; direction: ltr; unicode-bidi: isolate; color: #F5A623; }
-    .h-main { font-size: 35px; font-weight: 900; line-height: 1.24; color: #F5A623; text-shadow: 0 6px 22px rgba(6, 2, 3, 0.96); }
-    .h-sub { font-size: 22px; font-weight: 700; color: #ffffff; line-height: 1.3; opacity: 0.96; text-shadow: 0 4px 16px rgba(6, 2, 3, 0.96); }
-    .mono { font-family: 'JetBrains Mono', monospace; direction: ltr; unicode-bidi: isolate; display: inline-block; }
+    .mui-card-gold { border-color: rgba(245, 166, 35, 0.62); }
+    .mui-card-crimson { background: rgba(216, 30, 43, 0.95); border-color: rgba(255, 255, 255, 0.28); }
+    .mui-row { position: relative; display: flex; align-items: center; justify-content: center; gap: 18px; width: 100%; }
 
-    .sem-crimson {
-      display: inline-block; padding: 1px 14px 4px; margin: 0 5px; border-radius: 12px;
-      background: #D81E2B; border: 1.5px solid #FF5A65; color: #ffffff; line-height: 1.18;
-      box-shadow: 0 6px 18px rgba(216, 30, 43, 0.48);
-    }
-    .sem-gold {
-      display: inline-block; padding: 1px 14px 4px; margin: 0 5px; border-radius: 12px;
-      background: rgba(245, 166, 35, 0.18); border: 1.5px solid #F5A623; color: #F5A623; line-height: 1.18;
+    /* Expressive Vector Illustration Stage (large 96-132px multi-layer SVGs) */
+    .vec-stage {
+      position: relative; width: 120px; height: 120px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      filter: drop-shadow(0 10px 22px rgba(0, 0, 0, 0.65));
     }
 
-    /* Compact Comic Illustration on Lower Right Crimson Wash */
-    .bg-art {
-      position: absolute; top: 1212px; right: 34px; width: 186px; height: 186px; z-index: 7;
-      object-fit: contain; filter: drop-shadow(0 14px 30px rgba(6, 2, 3, 0.90));
+    .border-beam-svg {
+      position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 4;
     }
 
-    /* Left-Flank Floating Badges & Official Logos in Lower Left Crimson Zone */
-    .float-stack {
-      position: absolute; top: 1216px; left: 60px; width: 295px; z-index: 9;
-      display: flex; flex-direction: column; align-items: flex-end; gap: 10px;
+    /* Unified IBM Plex Sans Arabic Bold Typography (matches Captions 1:1!) */
+    .mui-txt {
+      font-family: 'IBM Plex Sans Arabic', sans-serif; font-size: 32px; font-weight: 700;
+      color: #FFFFFF; white-space: nowrap; text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85);
     }
-    .pill {
-      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-      padding: 9px 20px; border-radius: 14px; direction: rtl;
-      background: rgba(24, 5, 8, 0.90); border: 1.5px solid rgba(245, 166, 35, 0.55);
-      font-size: 20px; font-weight: 800; color: #ffffff; white-space: nowrap;
-      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.72);
-    }
-    .pill-ltr { direction: ltr; unicode-bidi: isolate; }
-    .pill-crimson { background: rgba(45, 6, 11, 0.92); border-color: #D81E2B; color: #FF5A65; }
-    .pill-gold { background: rgba(28, 10, 5, 0.92); border-color: #F5A623; color: #F5A623; }
-    .pill-mint { background: rgba(9, 33, 23, 0.92); border-color: #22C98A; color: #22C98A; }
+    .mui-gold { color: #F5A623; }
+    .ltr { direction: ltr; unicode-bidi: isolate; display: inline-block; }
 
-    .logo-row { display: flex; flex-direction: row; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 8px; direction: ltr; unicode-bidi: isolate; }
-    .logo-chip {
-      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-      padding: 9px 16px; border-radius: 14px; background: #140507;
-      border: 1.5px solid rgba(245, 166, 35, 0.45); opacity: 0.45; transform: scale(0.95);
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.65);
+    /* AnimatedBeam Curved Hub */
+    .beam-hub {
+      position: relative; width: 940px; height: 210px;
+      display: flex; align-items: center; justify-content: space-between; direction: ltr;
     }
-    .logo-label { font-family: 'Montserrat', sans-serif; font-size: 19px; font-weight: 800; color: #ffffff; }
+    .beam-svg-bg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
+    .beam-node {
+      position: relative; z-index: 3; display: flex; align-items: center; gap: 14px;
+      padding: 16px 26px; border-radius: 20px;
+      background: rgba(12, 13, 18, 0.94); border: 1.5px solid rgba(255, 255, 255, 0.22);
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.58);
+      font-size: 30px; font-weight: 700; color: #FFFFFF;
+    }
+    .beam-center {
+      position: relative; z-index: 4; display: flex; align-items: center; gap: 16px;
+      padding: 20px 34px; border-radius: 24px;
+      background: #10121A; border: 2px solid #F5A623;
+      box-shadow: 0 20px 48px rgba(0, 0, 0, 0.72);
+      font-size: 34px; font-weight: 700; color: #FFFFFF;
+      opacity: 0.35;
+    }
 
+    /* OrbitingCircles Hub */
+    .orbit-hub {
+      position: relative; width: 164px; height: 164px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .orbit-ring {
+      position: absolute; inset: 0; border-radius: 50%;
+      border: 2px dashed rgba(245, 166, 35, 0.55);
+    }
+    .orbit-sat {
+      position: absolute; top: -20px; left: 50%; margin-left: -20px;
+      width: 40px; height: 40px; border-radius: 50%;
+      background: #D81E2B; border: 2px solid #FFFFFF;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.55);
+    }
+
+    /* Shimmer & Click Ripples */
+    .shimmer-sweep {
+      position: absolute; top: 0; bottom: 0; width: 140px; pointer-events: none; z-index: 3;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.40), transparent);
+      transform: translateX(-280px) skewX(-20deg);
+    }
     .pointer-cursor {
-      position: absolute; width: 42px; height: 42px; z-index: 30; pointer-events: none;
+      position: absolute; width: 48px; height: 48px; z-index: 30; pointer-events: none;
       filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.72)); opacity: 0;
+    }
+    .click-ring {
+      position: absolute; left: 50%; top: 50%; width: 40px; height: 40px;
+      margin-left: -20px; margin-top: -20px; border-radius: 50%;
+      border: 3px solid #F5A623; opacity: 0; pointer-events: none; z-index: 28;
     }
   </style>
 
   <div id="root" data-composition-id="top-motion" data-width="1080" data-height="1920">
-    <div class="code-watermark" data-layout-ignore="true" style="top: 235px; left: 46px; font-size: 34px; transform: rotate(-8deg);">&lt;/&gt;</div>
-    <div class="code-watermark" data-layout-ignore="true" style="bottom: 340px; right: 48px; font-size: 36px; transform: rotate(6deg);">&lt;/&gt;</div>
-    <svg class="bg-dots-tr" data-layout-ignore="true" viewBox="0 0 60 60" fill="#FFFFFF">
-      <circle cx="10" cy="10" r="3.5"/><circle cx="30" cy="10" r="3.5"/><circle cx="50" cy="10" r="3.5"/>
-      <circle cx="30" cy="30" r="3.5"/><circle cx="50" cy="30" r="3.5"/>
-      <circle cx="50" cy="50" r="3.5"/>
-    </svg>
-    <svg class="bg-dots-bl" data-layout-ignore="true" viewBox="0 0 60 60" fill="#F5A623">
-      <circle cx="10" cy="10" r="3.2"/>
-      <circle cx="10" cy="30" r="3.2"/><circle cx="30" cy="30" r="3.2"/>
-      <circle cx="10" cy="50" r="3.2"/><circle cx="30" cy="50" r="3.2"/><circle cx="50" cy="50" r="3.2"/>
-    </svg>
-
+    <!-- Minimal Top-Right Step Pill -->
     <div class="top-bar" data-layout-ignore="true">
       <div class="step-pill">
         <span class="step-dot"></span>
         <span id="tm-step-label" class="step-code">BRAND RULES</span>
       </div>
-      <div class="top-brand">
-        <svg class="rd-mark" viewBox="0 0 100 100" fill="none">
-          <path d="M18 16 H56 C76 16 86 28 86 48 C86 68 74 80 54 80 H46" stroke="#D81E2B" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
-          <path d="M16 32 H54 C64 32 70 38 70 47 C70 56 64 62 54 62 H28 L66 90" stroke="#FFFFFF" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
-        <span class="rd-word">ROCKDASH</span>
-      </div>
     </div>
 
     <div class="depth-stage">
-      <!-- SCENE 0: Hook (0.00 -> 7.88) -->
+      <!-- SCENE 0: Hook — Animated Flame/Warning Vector + Radar Rings + 0->5 Shield (0.00 -> 8.20) -->
       <div id="ms-0" class="m-scene">
-        <div class="head-block">
-          <div class="kicker">تحذير قبل اختيار اسم مشروعك</div>
-          <div class="h-main">اسم البراند <span id="m0-wrong" class="sem-crimson" data-layout-allow-overflow>الغلط</span> بيكلفك</div>
-          <div class="h-sub">سنين تصحيح وميزانية تسويق ضايعة!</div>
-        </div>
-        <img id="m0-3d" class="bg-art" src="assets/visuals/rd-beat0-wrong-brand.png" alt="" data-layout-ignore="true" />
-        <div class="float-stack">
-          <div id="m0-p1" class="pill pill-crimson">تسويق ضايع ✗</div>
-          <div id="m0-p2" class="pill pill-gold" style="opacity:0.35;">5 شروط تحمي مشروعك ✓</div>
+        <div class="mui-row">
+          <div id="m0-vec" class="vec-stage" data-layout-ignore="true">
+            <svg width="118" height="118" viewBox="0 0 120 120" fill="none">
+              <circle id="m0-rad1" cx="60" cy="60" r="46" stroke="#D81E2B" stroke-width="2.5" opacity="0.5"/>
+              <circle id="m0-rad2" cx="60" cy="60" r="55" stroke="#F5A623" stroke-width="2" stroke-dasharray="6 6" opacity="0.35"/>
+              <circle cx="60" cy="60" r="42" fill="#180D11" stroke="#D81E2B" stroke-width="2.5"/>
+              <path id="m0-flame" d="M60 22 C74 38, 86 52, 82 70 C79 84, 70 92, 60 92 C48 92, 38 82, 38 68 C38 56, 46 46, 52 38 C52 46, 56 49, 60 44 C61 36, 59 29, 60 22 Z" fill="url(#flameG)"/>
+              <path d="M60 50 C67 59, 72 67, 69 77 C67 84, 63 87, 60 87 C54 87, 50 81, 51 73 C52 66, 56 59, 60 50 Z" fill="#F5A623"/>
+              <defs><linearGradient id="flameG" x1="60" y1="22" x2="60" y2="92" gradientUnits="userSpaceOnUse"><stop stop-color="#F5A623"/><stop offset="1" stop-color="#D81E2B"/></linearGradient></defs>
+            </svg>
+          </div>
+          <div id="m0-p1" class="mui-card mui-card-crimson">
+            <span class="mui-txt">تسويق ضايع ✗</span>
+          </div>
+          <div id="m0-p2" class="mui-card mui-card-gold" style="opacity:0.35;">
+            <svg class="border-beam-svg" viewBox="0 0 360 88" preserveAspectRatio="none">
+              <defs><linearGradient id="beamG0" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#F5A623"/><stop offset="100%" stop-color="#D81E2B"/></linearGradient></defs>
+              <rect id="m0-beam" x="1.5" y="1.5" width="357" height="85" rx="20" fill="none" stroke="url(#beamG0)" stroke-width="3.5" stroke-dasharray="150 760" stroke-dashoffset="910"/>
+            </svg>
+            <span id="m0-num" class="mui-txt mui-gold ltr">0</span>
+            <span class="mui-txt">شروط تحميك ✓</span>
+          </div>
         </div>
       </div>
 
-      <!-- SCENE 1: 01 Memorable & TRICKCES (7.88 -> 16.48) -->
+      <!-- SCENE 1: Rule 01 — Curved AnimatedBeam + Moving Energy Orbs + Sparkle Burst (8.20 -> 16.86) -->
       <div id="ms-1" class="m-scene">
-        <div class="head-block">
-          <div class="kicker"><span>الشرط الأول</span><span class="kicker-en">01 · MEMORABLE</span></div>
-          <div class="h-main">اسم <span id="m1-stick" class="sem-gold" data-layout-allow-overflow>يعلّق</span> من أول مرة</div>
-          <div class="h-sub">وله قصة حقيقية وراءه!</div>
-        </div>
-        <img id="m1-3d" class="bg-art" src="assets/visuals/rd-beat1-memorable.png" alt="" data-layout-ignore="true" />
-        <div class="float-stack">
-          <div id="m1-trick" class="pill pill-gold mono" style="opacity:0.35;">TRICK + SUCCESS</div>
-          <div id="m1-res" class="logo-chip" style="background:#210509;border-color:#D81E2B;opacity:0.30;">
-            <svg width="28" height="28" viewBox="0 0 100 100" fill="none">
+        <div class="beam-hub">
+          <svg class="beam-svg-bg" viewBox="0 0 940 210" fill="none">
+            <defs>
+              <linearGradient id="abL" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#F5A623" stop-opacity="0.2"/><stop offset="50%" stop-color="#F5A623"/><stop offset="100%" stop-color="#FFFFFF"/></linearGradient>
+              <linearGradient id="abR" x1="100%" y1="0%" x2="0%" y2="0%"><stop offset="0%" stop-color="#D81E2B" stop-opacity="0.2"/><stop offset="50%" stop-color="#D81E2B"/><stop offset="100%" stop-color="#F5A623"/></linearGradient>
+            </defs>
+            <path d="M 190 105 Q 280 28, 365 105" stroke="rgba(255,255,255,0.18)" stroke-width="3" stroke-linecap="round"/>
+            <path id="m1-beam-l" d="M 190 105 Q 280 28, 365 105" stroke="url(#abL)" stroke-width="5" stroke-linecap="round" stroke-dasharray="90 220" stroke-dashoffset="310"/>
+            <path d="M 750 105 Q 660 182, 575 105" stroke="rgba(255,255,255,0.18)" stroke-width="3" stroke-linecap="round"/>
+            <path id="m1-beam-r" d="M 750 105 Q 660 182, 575 105" stroke="url(#abR)" stroke-width="5" stroke-linecap="round" stroke-dasharray="90 220" stroke-dashoffset="310"/>
+            <!-- Burst Rays around TRICKCES -->
+            <g id="m1-burst" opacity="0">
+              <line x1="470" y1="16" x2="470" y2="38" stroke="#F5A623" stroke-width="4" stroke-linecap="round"/>
+              <line x1="470" y1="172" x2="470" y2="194" stroke="#F5A623" stroke-width="4" stroke-linecap="round"/>
+              <line x1="365" y1="36" x2="382" y2="52" stroke="#D81E2B" stroke-width="4" stroke-linecap="round"/>
+              <line x1="575" y1="36" x2="558" y2="52" stroke="#D81E2B" stroke-width="4" stroke-linecap="round"/>
+              <line x1="365" y1="174" x2="382" y2="158" stroke="#F5A623" stroke-width="4" stroke-linecap="round"/>
+              <line x1="575" y1="174" x2="558" y2="158" stroke="#F5A623" stroke-width="4" stroke-linecap="round"/>
+            </g>
+          </svg>
+          <div id="m1-trick" class="beam-node">
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="none"><path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z" fill="#F5A623"/></svg>
+            <span>TRICK</span>
+          </div>
+          <div id="m1-res" class="beam-center">
+            <svg width="38" height="38" viewBox="0 0 100 100" fill="none">
               <g transform="translate(-3.00, -1.00) scale(1.060)">
                 <path fill="#D81E2B" d="M 17.12 21.64 A 2.60 2.60 0 0 1 19.68 19.50 L 61.89 19.50 A 2.60 2.60 0 0 1 64.45 22.56 L 62.85 31.52 A 2.40 2.40 0 0 1 60.49 33.50 L 53.76 33.50 A 1.40 1.40 0 0 0 52.37 34.76 L 51.63 41.88 A 2.00 2.00 0 0 1 50.31 43.56 L 38.36 47.79 A 2.00 2.00 0 0 1 35.70 45.78 L 36.37 35.42 A 1.80 1.80 0 0 0 34.58 33.50 L 18.11 33.50 A 2.60 2.60 0 0 1 15.55 30.44 Z M 31.69 75.07 A 2.20 2.20 0 0 1 33.31 73.44 L 44.69 70.67 A 2.20 2.20 0 0 1 47.37 73.22 L 44.96 86.05 A 3.00 3.00 0 0 1 42.01 88.50 L 32.30 88.50 A 3.00 3.00 0 0 1 29.38 84.81 Z M 11.642 56.384 A 56.000 56.000 0 0 0 71.859 32.664 A 4.198 4.198 0 0 1 78.826 37.349 A 66.400 66.400 0 0 1 9.762 64.411 A 4.123 4.123 0 0 1 11.642 56.384 Z M 79.16 9.64 A 0.90 0.90 0 0 1 80.84 9.64 L 82.73 14.46 A 1.40 1.40 0 0 0 83.95 15.35 L 89.12 15.66 A 0.90 0.90 0 0 1 89.64 17.25 L 85.64 20.54 A 1.40 1.40 0 0 0 85.17 21.97 L 86.48 26.99 A 0.90 0.90 0 0 1 85.12 27.97 L 80.75 25.18 A 1.40 1.40 0 0 0 79.25 25.18 L 74.88 27.97 A 0.90 0.90 0 0 1 73.52 26.99 L 74.83 21.97 A 1.40 1.40 0 0 0 74.36 20.54 L 70.36 17.25 A 0.90 0.90 0 0 1 70.88 15.66 L 76.05 15.35 A 1.40 1.40 0 0 0 77.27 14.46 Z"/>
               </g>
             </svg>
-            <span class="logo-label">TRICKCES</span>
+            <span class="ltr">TRICKCES</span>
+          </div>
+          <div id="m1-succ" class="beam-node">
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="none"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6M18 9h1.5a2.5 2.5 0 0 0 0-5H18M4 22h16M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22M18 2H6v7a6 6 0 0 0 12 0V2Z" stroke="#D81E2B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span>SUCCESS</span>
           </div>
         </div>
       </div>
 
-      <!-- SCENE 2: 02 Relevant (16.48 -> 21.68) -->
+      <!-- SCENE 2: Rule 02 — Animated Target Radar SVG + Search Bar + Lock-On Match (16.86 -> 21.94) -->
       <div id="ms-2" class="m-scene">
-        <div class="head-block">
-          <div class="kicker"><span>الشرط الثاني</span><span class="kicker-en">02 · RELEVANT</span></div>
-          <div class="h-main">يعبّر عن <span id="m2-spec" class="sem-gold" data-layout-allow-overflow>تخصصك</span> بوضوح</div>
-          <div class="h-sub">العميل يفهمك ويلقاك بسرعة!</div>
-        </div>
-        <img id="m2-3d" class="bg-art" src="assets/visuals/rd-beat2-relevant.png" alt="" data-layout-ignore="true" />
-        <div class="float-stack">
-          <div class="pill pill-gold" style="color:#fff;"><span>تخصصك المباشر</span></div>
-          <div id="m2-hit" class="pill pill-mint" style="opacity:0.30;">وصول أسرع للعميل ✓</div>
+        <div class="mui-row">
+          <div class="vec-stage" data-layout-ignore="true">
+            <svg width="118" height="118" viewBox="0 0 120 120" fill="none">
+              <circle cx="60" cy="60" r="50" fill="#10121A" stroke="rgba(245,166,35,0.45)" stroke-width="2.5"/>
+              <circle cx="60" cy="60" r="34" stroke="rgba(255,255,255,0.20)" stroke-width="2" stroke-dasharray="5 5"/>
+              <circle cx="60" cy="60" r="18" stroke="#F5A623" stroke-width="2.5"/>
+              <g id="m2-sweep" style="transform-origin: 60px 60px;">
+                <path d="M60 60 L60 12 A48 48 0 0 1 102 36 Z" fill="url(#radSweep)" opacity="0.72"/>
+                <line x1="60" y1="60" x2="60" y2="12" stroke="#F5A623" stroke-width="3" stroke-linecap="round"/>
+              </g>
+              <circle id="m2-dot" cx="60" cy="60" r="7" fill="#D81E2B"/>
+              <defs><linearGradient id="radSweep" x1="60" y1="12" x2="102" y2="60" gradientUnits="userSpaceOnUse"><stop stop-color="#F5A623" stop-opacity="0.75"/><stop offset="1" stop-color="#F5A623" stop-opacity="0"/></linearGradient></defs>
+            </svg>
+          </div>
+          <div id="m2-bar" class="mui-card" style="flex:1;justify-content:flex-start;">
+            <div id="m2-shimmer" class="shimmer-sweep"></div>
+            <span class="mui-txt" style="color:rgba(255,255,255,0.86);">تخصص مشروعك المباشر...</span>
+          </div>
+          <div id="m2-hit" class="mui-card mui-card-gold" style="opacity:0.35;">
+            <svg class="border-beam-svg" viewBox="0 0 290 86" preserveAspectRatio="none">
+              <rect id="m2-beam" x="1.5" y="1.5" width="287" height="83" rx="20" fill="none" stroke="#F5A623" stroke-width="3.5" stroke-dasharray="140 620" stroke-dashoffset="760"/>
+            </svg>
+            <span class="mui-txt mui-gold">عميلك لقاك ✓</span>
+          </div>
         </div>
       </div>
 
-      <!-- SCENE 3: 03 Short & Official Logos Nike / Uber / Zain (21.68 -> 27.26) -->
+      <!-- SCENE 3: Rule 03 — Animated Equalizer Voice Vector + 3 Floating Brand Cards (21.94 -> 27.56) -->
       <div id="ms-3" class="m-scene">
-        <div class="head-block">
-          <div class="kicker"><span>الشرط الثالث</span><span class="kicker-en">03 · SHORT &amp; EASY</span></div>
-          <div class="h-main">يكون <span id="m3-short" class="sem-crimson" data-layout-allow-overflow>قصير</span> وسهل النطق</div>
-          <div class="h-sub">خفيف على اللسان وأي حد يكتبه صح!</div>
-        </div>
-        <img id="m3-3d" class="bg-art" src="assets/visuals/rd-beat3-short-mic.png" alt="" data-layout-ignore="true" />
-        <div class="float-stack">
-          <div class="logo-row">
-            <div id="m3-nike" class="logo-chip" style="background:#111111;border-color:rgba(255,255,255,0.5);">
-              <svg width="36" height="18" viewBox="0 0 64 24" fill="none"><path fill="#FFFFFF" d="M16.6 22.8c-4.2 0-7.4-1.5-9.2-4.2-1.4-2.1-1.5-5.1-.3-8.4.8-2.2 2.4-4.7 4.7-7.4-.9 2.6-1.1 4.9-.4 6.7 1.1 2.9 4.2 4.3 8.8 3.9 2.4-.2 5.4-.9 9-2.1L63.5 1.2 23.6 18.9c-2.6 1.1-4.9 1.9-7 3.9z"/></svg>
-              <span class="logo-label">NIKE</span>
-            </div>
-            <div id="m3-uber" class="logo-chip" style="background:#000000;border-color:rgba(255,255,255,0.55);">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><rect x="1" y="1" width="22" height="22" rx="5" fill="#000" stroke="#FFF" stroke-width="1.6"/><path d="M7.5 6.8v6.1c0 2.5 1.8 4.3 4.5 4.3s4.5-1.8 4.5-4.3V6.8h-2.2v6c0 1.4-.9 2.4-2.3 2.4s-2.3-1-2.3-2.4v-6H7.5z" fill="#FFF"/></svg>
-              <span class="logo-label">Uber</span>
-            </div>
-            <div id="m3-zain" class="logo-chip" style="background:#1c0b24;border-color:#00A88F;">
-              <svg width="26" height="26" viewBox="0 0 32 32" fill="none"><circle cx="16" cy="16" r="14" fill="#8B2D89"/><path d="M8 14c3-5 11-6 15-1-3-1-8 0-11 4-2 3-1 6 3 7-5 1-9-4-7-10z" fill="#00A88F"/><circle cx="21" cy="12" r="2.6" fill="#E91E8C"/></svg>
-              <span class="logo-label">Zain</span>
-            </div>
+        <div class="mui-row" style="direction:ltr;">
+          <div class="vec-stage" style="width:96px;" data-layout-ignore="true">
+            <svg width="92" height="92" viewBox="0 0 92 92" fill="none">
+              <rect x="6"  y="36" width="8" height="20" rx="4" fill="#F5A623" id="m3-w1"/>
+              <rect x="20" y="22" width="8" height="48" rx="4" fill="#FFFFFF" id="m3-w2"/>
+              <rect x="34" y="12" width="8" height="68" rx="4" fill="#D81E2B" id="m3-w3"/>
+              <rect x="48" y="24" width="8" height="44" rx="4" fill="#F5A623" id="m3-w4"/>
+              <rect x="62" y="16" width="8" height="60" rx="4" fill="#FFFFFF" id="m3-w5"/>
+              <rect x="76" y="30" width="8" height="32" rx="4" fill="#D81E2B" id="m3-w6"/>
+            </svg>
           </div>
-          <div id="m3-ok" class="pill pill-mint" style="opacity:0.45;">يتكتب صح ✓</div>
+          <div id="m3-nike" class="mui-card" style="flex:1;opacity:0.45;">
+            <svg width="48" height="22" viewBox="0 0 64 24" fill="none"><path fill="#FFFFFF" d="M16.6 22.8c-4.2 0-7.4-1.5-9.2-4.2-1.4-2.1-1.5-5.1-.3-8.4.8-2.2 2.4-4.7 4.7-7.4-.9 2.6-1.1 4.9-.4 6.7 1.1 2.9 4.2 4.3 8.8 3.9 2.4-.2 5.4-.9 9-2.1L63.5 1.2 23.6 18.9c-2.6 1.1-4.9 1.9-7 3.9z"/></svg>
+            <span class="mui-txt">NIKE</span>
+          </div>
+          <div id="m3-uber" class="mui-card" style="flex:1;opacity:0.45;">
+            <svg width="36" height="36" viewBox="0 0 24 24" fill="none"><rect x="1" y="1" width="22" height="22" rx="5" fill="#000" stroke="#FFF" stroke-width="1.6"/><path d="M7.5 6.8v6.1c0 2.5 1.8 4.3 4.5 4.3s4.5-1.8 4.5-4.3V6.8h-2.2v6c0 1.4-.9 2.4-2.3 2.4s-2.3-1-2.3-2.4v-6H7.5z" fill="#FFF"/></svg>
+            <span class="mui-txt">Uber</span>
+          </div>
+          <div id="m3-zain" class="mui-card" style="flex:1;opacity:0.45;">
+            <svg width="36" height="36" viewBox="0 0 32 32" fill="none"><circle cx="16" cy="16" r="14" fill="#181A24" stroke="#F5A623" stroke-width="2"/><path d="M10 11h12l-12 10h12" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span class="mui-txt">Zain</span>
+          </div>
         </div>
       </div>
 
-      <!-- SCENE 4: 04 Protective — Egypt & Official WIPO Logo (27.26 -> 35.36) -->
+      <!-- SCENE 4: Rule 04 — Orbiting Shield + Animated Padlock Shackle Snap (27.56 -> 35.74) -->
       <div id="ms-4" class="m-scene">
-        <div class="head-block">
-          <div class="kicker"><span>الشرط الرابع والأهم</span><span class="kicker-en" style="color:#FF5A65;">04 · PROTECTIVE</span></div>
-          <div class="h-main">افحص حقوق الملكية <span style="color:#ffffff;">الأول</span></div>
-          <div class="h-sub">الدومين بيتعوّض… الاسم المسجّل <span id="m4-no" class="sem-crimson" data-layout-allow-overflow>لأ!</span></div>
-        </div>
-        <img id="m4-3d" class="bg-art" src="assets/visuals/rd-beat4-protective.png" alt="" data-layout-ignore="true" />
-        <div class="float-stack">
-          <div id="m4-egypt" class="pill pill-gold" style="opacity:0.35;">مصر · العلامات التجارية</div>
-          <div id="m4-wipo" class="logo-chip" style="background:#072247;border-color:#0072CE;">
-            <svg width="28" height="28" viewBox="0 0 32 32" fill="none"><circle cx="16" cy="16" r="13.5" fill="#0072CE" stroke="#76C9EC" stroke-width="1.4"/><path d="M8 21c0-5 3.6-9 8-9s8 4 8 9M11 21c0-3.2 2.2-5.8 5-5.8s5 2.6 5 5.8M16 7v5M6 21h20" stroke="#FFF" stroke-width="1.8" stroke-linecap="round"/></svg>
-            <span class="logo-label" style="color:#76c9ec;">WIPO</span>
+        <div class="mui-row">
+          <div class="orbit-hub" data-layout-ignore="true">
+            <div id="m4-ring" class="orbit-ring">
+              <div class="orbit-sat">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.4"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20M2 12h20"/></svg>
+              </div>
+            </div>
+            <!-- Large Expressive Padlock & Shield Vector -->
+            <svg width="96" height="96" viewBox="0 0 100 100" fill="none">
+              <path d="M50 8 L84 22 V48 C84 70 68 85 50 92 C32 85 16 70 16 48 V22 L50 8 Z" fill="#13151F" stroke="#F5A623" stroke-width="3"/>
+              <path id="m4-shackle" d="M36 44 V34 A14 14 0 0 1 64 34 V44" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"/>
+              <rect x="31" y="44" width="38" height="28" rx="7" fill="#D81E2B"/>
+              <circle cx="50" cy="56" r="4.5" fill="#FFFFFF"/>
+              <path d="M50 58 V65" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round"/>
+            </svg>
           </div>
-          <div id="m4-lock" class="pill pill-crimson" style="opacity:0.50;">الاسم المسجّل محظور ✗</div>
+          <div id="m4-egypt" class="mui-card" style="opacity:0.42;"><span class="mui-txt">علامات مصر</span></div>
+          <div id="m4-wipo" class="mui-card mui-card-gold" style="opacity:0.42;"><span class="mui-txt mui-gold">WIPO دولياً</span></div>
+          <div id="m4-lock" class="mui-card mui-card-crimson" style="opacity:0.35;"><span class="mui-txt">المسجّل لأ ✗</span></div>
         </div>
       </div>
 
-      <!-- SCENE 5: 05 Domain & Social (35.36 -> 44.10) -->
+      <!-- SCENE 5: Rule 05 — Rotating Globe Vector + Animated TLD Launch Badges (35.74 -> 44.34) -->
       <div id="ms-5" class="m-scene">
-        <div class="head-block">
-          <div class="kicker"><span>الشرط الخامس</span><span class="kicker-en">05 · DOMAIN &amp; SOCIAL</span></div>
-          <div class="h-main">احجز <span class="sem-gold">الدومين</span> والسوشيال</div>
-          <div class="h-sub">افحصه في ثانية على موقعنا!</div>
-        </div>
-        <img id="m5-3d" class="bg-art" src="assets/visuals/rd-beat5-domain.png" alt="" data-layout-ignore="true" />
-        <div class="float-stack">
-          <div style="display:flex;gap:8px;direction:ltr;">
-            <div id="m5-com" class="pill pill-gold mono" style="opacity:0.35;padding:8px 16px;direction:ltr;unicode-bidi:isolate;">.com</div>
-            <div id="m5-ai" class="pill pill-gold mono" style="opacity:0.35;color:#fff;padding:8px 16px;direction:ltr;unicode-bidi:isolate;">.ai</div>
-            <div id="m5-io" class="pill pill-mint mono" style="opacity:0.35;padding:8px 16px;direction:ltr;unicode-bidi:isolate;">.io</div>
+        <div class="mui-row" style="direction:ltr;">
+          <div class="vec-stage" data-layout-ignore="true">
+            <svg width="114" height="114" viewBox="0 0 120 120" fill="none">
+              <circle cx="60" cy="60" r="46" fill="#10121A" stroke="#F5A623" stroke-width="3"/>
+              <ellipse cx="60" cy="60" rx="22" ry="46" stroke="rgba(255,255,255,0.45)" stroke-width="2.5"/>
+              <line x1="14" y1="60" x2="106" y2="60" stroke="rgba(255,255,255,0.45)" stroke-width="2.5"/>
+              <path d="M22 38 H98 M22 82 H98" stroke="rgba(245,166,35,0.35)" stroke-width="2"/>
+              <circle id="m5-orb" cx="98" cy="28" r="10" fill="#D81E2B" stroke="#FFFFFF" stroke-width="2.5"/>
+            </svg>
           </div>
-          <div id="m5-check" class="pill pill-mint" style="opacity:0.30;"><span class="mono">ROCKDASH.COM</span> ✓</div>
+          <div class="mui-card" style="padding:18px 28px;"><span class="mui-txt">rockdash</span></div>
+          <div id="m5-com" class="mui-card" style="opacity:0.40;padding:18px 28px;"><span class="mui-txt">.com</span></div>
+          <div id="m5-ai" class="mui-card" style="opacity:0.40;padding:18px 28px;"><span class="mui-txt">.ai</span></div>
+          <div id="m5-io" class="mui-card" style="opacity:0.40;padding:18px 28px;"><span class="mui-txt">.io</span></div>
         </div>
       </div>
 
-      <!-- SCENE 6: CTA Free Guide (44.10 -> 48.40) -->
+      <!-- SCENE 6: CTA 1 — Animated Bookmark Ribbon Fill + Flying Paper Plane (44.34 -> 51.76) -->
       <div id="ms-6" class="m-scene">
-        <div class="head-block">
-          <div class="kicker">هدية مجانية لأصحاب المشاريع</div>
-          <div class="h-main">كتيّب مجاني بـ <span class="sem-gold">4 شروط</span> زيادة</div>
-          <div class="h-sub">هيوصلك فوراً في رسالة!</div>
+        <div class="mui-row">
+          <div id="m6-save" class="mui-card mui-card-gold">
+            <svg class="border-beam-svg" viewBox="0 0 380 94" preserveAspectRatio="none">
+              <rect id="m6-beam" x="1.5" y="1.5" width="377" height="91" rx="20" fill="none" stroke="#F5A623" stroke-width="3.5" stroke-dasharray="140 780" stroke-dashoffset="920"/>
+            </svg>
+            <svg width="46" height="46" viewBox="0 0 48 48" fill="none">
+              <path d="M12 8 H36 A3 3 0 0 1 39 11 V41 L24 32 L9 41 V11 A3 3 0 0 1 12 8 Z" stroke="#F5A623" stroke-width="3" fill="rgba(245,166,35,0.18)"/>
+              <path id="m6-bmark" d="M12 8 H36 A3 3 0 0 1 39 11 V41 L24 32 L9 41 V11 A3 3 0 0 1 12 8 Z" fill="#F5A623" opacity="0"/>
+            </svg>
+            <span class="mui-txt mui-gold">حفظ الفيديو ✓</span>
+          </div>
+          <div id="m6-share" class="mui-card" style="opacity:0.35;">
+            <svg id="m6-plane" width="46" height="46" viewBox="0 0 48 48" fill="none">
+              <path d="M42 6 L20 28" stroke="#F5A623" stroke-width="3" stroke-linecap="round"/>
+              <path d="M42 6 L29 42 L20 28 L6 19 L42 6 Z" fill="#D81E2B" stroke="#FFFFFF" stroke-width="2.5" stroke-linejoin="round"/>
+            </svg>
+            <span class="mui-txt">مشاركة لصديق ↗</span>
+          </div>
         </div>
-        <img id="m6-3d" class="bg-art" src="assets/visuals/rd-beat6-cta.png" alt="" data-layout-ignore="true" />
-        <div class="float-stack">
-          <div class="pill pill-gold" style="color:#fff;">اكتب كلمة السر: <span style="color:#F5A623;">«براند»</span></div>
-          <div id="m6-btn" class="pill pill-crimson" style="background:#D81E2B;color:#ffffff;">إرسال الكتيّب الآن ↗</div>
-          <svg id="m6-cursor" class="pointer-cursor" viewBox="0 0 32 32" fill="none" style="left:60px;top:90px;">
-            <path d="M7 4l18 11-8 2-4 8z" fill="#FFFFFF" stroke="#060203" stroke-width="2.4" stroke-linejoin="round"/>
+      </div>
+
+      <!-- SCENE 7: CTA 2 — Click Ripple + Opening Glowing Book Vector (51.76 -> 63.96) -->
+      <div id="ms-7" class="m-scene">
+        <div class="mui-row" style="position:relative;">
+          <div id="m7-follow" class="mui-card" style="opacity:0.42;"><span class="mui-txt">فولو ✓</span></div>
+          <div id="m7-btn" class="mui-card mui-card-crimson" style="padding:18px 34px;border-radius:999px;position:relative;">
+            <div id="m7-shimmer" class="shimmer-sweep"></div>
+            <div id="m7-ripple" class="click-ring"></div>
+            <span class="mui-txt">اكتب «براند» ↗</span>
+          </div>
+          <div id="m7-tool" class="mui-card mui-card-gold" style="opacity:0.38;">
+            <svg id="m7-book" width="52" height="52" viewBox="0 0 56 56" fill="none">
+              <path d="M28 14 C22 10 13 10 7 13 V44 C13 41 22 41 28 45 C34 41 43 41 49 44 V13 C43 10 34 10 28 14 Z" fill="#181A24" stroke="#F5A623" stroke-width="3"/>
+              <line x1="28" y1="14" x2="28" y2="45" stroke="#F5A623" stroke-width="2.5"/>
+              <circle cx="43" cy="11" r="4" fill="#D81E2B"/>
+            </svg>
+            <span class="mui-txt mui-gold">الكتيّب والأداة ✓</span>
+          </div>
+          <svg id="m7-cursor" class="pointer-cursor" viewBox="0 0 32 32" fill="none" style="left:410px;top:46px;">
+            <path d="M7 4l18 11-8 2-4 8z" fill="#FFFFFF" stroke="#0D0E14" stroke-width="2.4" stroke-linejoin="round"/>
           </svg>
+        </div>
+      </div>
+
+      <!-- SCENE 8: CTA 3 — Glowing Play Lightning Vector + Teaser Cards (63.96 -> 68.66) -->
+      <div id="ms-8" class="m-scene">
+        <div class="mui-row">
+          <div class="vec-stage" data-layout-ignore="true">
+            <svg width="114" height="114" viewBox="0 0 120 120" fill="none">
+              <circle cx="60" cy="60" r="48" fill="#10121A" stroke="rgba(255,255,255,0.16)" stroke-width="6"/>
+              <circle id="m8-ring" cx="60" cy="60" r="48" fill="none" stroke="#F5A623" stroke-width="6" stroke-linecap="round" stroke-dasharray="301.6" stroke-dashoffset="301.6" transform="rotate(-90 60 60)"/>
+              <path d="M64 28 L42 64 H58 L54 92 L78 56 H62 L64 28 Z" fill="#D81E2B" stroke="#F5A623" stroke-width="2.5" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div id="m8-p1" class="mui-card" style="opacity:0.42;"><span class="mui-txt">01 · موقع ببلاش</span></div>
+          <div id="m8-p2" class="mui-card mui-card-gold" style="opacity:0.42;"><span class="mui-txt mui-gold">02 · موقع بـ 3$</span></div>
+        </div>
+      </div>
+
+      <!-- SCENE 9: CTA 4 — Rocket Price Tag Vector + Starburst + BorderBeam $3 Deal (68.66 -> 77.07) -->
+      <div id="ms-9" class="m-scene">
+        <div class="mui-row">
+          <div id="m9-free" class="mui-card" style="flex:1;">
+            <svg width="46" height="46" viewBox="0 0 48 48" fill="none">
+              <rect x="8" y="18" width="32" height="22" rx="4" fill="#181A24" stroke="#FFFFFF" stroke-width="2.5"/>
+              <path d="M6 18 H42 V13 H6 Z" fill="#F5A623"/>
+              <line x1="24" y1="13" x2="24" y2="40" stroke="#D81E2B" stroke-width="3"/>
+            </svg>
+            <span class="mui-txt">دومين ببلاش خالص</span>
+            <span class="mui-txt mui-gold ltr">$0</span>
+          </div>
+          <div id="m9-three" class="mui-card mui-card-gold" style="flex:1;opacity:0.38;">
+            <svg class="border-beam-svg" viewBox="0 0 460 94" preserveAspectRatio="none">
+              <defs><linearGradient id="beamG9" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#F5A623"/><stop offset="100%" stop-color="#D81E2B"/></linearGradient></defs>
+              <rect id="m9-beam" x="1.5" y="1.5" width="457" height="91" rx="20" fill="none" stroke="url(#beamG9)" stroke-width="3.5" stroke-dasharray="180 920" stroke-dashoffset="1100"/>
+            </svg>
+            <div id="m9-shimmer" class="shimmer-sweep"></div>
+            <svg id="m9-tag" width="46" height="46" viewBox="0 0 48 48" fill="none">
+              <path d="M24 6 L42 24 L24 42 L6 24 V6 H24 Z" fill="#1A0E12" stroke="#F5A623" stroke-width="2.8" stroke-linejoin="round"/>
+              <circle cx="15" cy="15" r="3.5" fill="#D81E2B"/>
+            </svg>
+            <span class="mui-txt mui-gold">دومين رسمي بس!</span>
+            <span class="mui-txt ltr" style="background:#D81E2B;padding:4px 16px;border-radius:12px;">$3</span>
+          </div>
         </div>
       </div>
     </div>
@@ -280,116 +395,174 @@
     const tl = gsap.timeline({ paused: true });
 
     function seamSlideLeft(outSel, inSel, tCut) {
-      tl.to(outSel, { x: -280, duration: 0.24, ease: "power4.in" }, tCut - 0.24);
-      tl.to(outSel, { filter: "blur(10px)", opacity: 0, duration: 0.16, ease: "none" }, tCut - 0.18);
-      tl.set(outSel, { visibility: "hidden", x: 0, filter: "blur(0px)" }, tCut);
+      tl.to(outSel, { x: -320, opacity: 0, duration: 0.24, ease: "power4.in" }, tCut - 0.24);
+      tl.set(outSel, { visibility: "hidden", x: 0 }, tCut);
+      tl.set(inSel, { visibility: "visible", x: 320, y: 0, scale: 1, opacity: 0.25 }, tCut);
+      tl.to(inSel, { x: 0, opacity: 1, duration: 0.34, ease: "power4.out" }, tCut);
+    }
 
-      tl.set(inSel, { visibility: "visible", x: 280, y: 0, scale: 1, filter: "blur(10px)", opacity: 0.35 }, tCut);
-      tl.to(inSel, { x: 0, filter: "blur(0px)", opacity: 1, duration: 0.30, ease: "power4.out" }, tCut);
+    function seamSlideRight(outSel, inSel, tCut) {
+      tl.to(outSel, { x: 320, opacity: 0, duration: 0.24, ease: "power4.in" }, tCut - 0.24);
+      tl.set(outSel, { visibility: "hidden", x: 0 }, tCut);
+      tl.set(inSel, { visibility: "visible", x: -320, y: 0, scale: 1, opacity: 0.25 }, tCut);
+      tl.to(inSel, { x: 0, opacity: 1, duration: 0.34, ease: "power4.out" }, tCut);
     }
 
     function seamSlideUp(outSel, inSel, tCut) {
-      tl.to(outSel, { y: -220, duration: 0.24, ease: "power4.in" }, tCut - 0.24);
-      tl.to(outSel, { filter: "blur(10px)", opacity: 0, duration: 0.16, ease: "none" }, tCut - 0.18);
-      tl.set(outSel, { visibility: "hidden", y: 0, filter: "blur(0px)" }, tCut);
+      tl.to(outSel, { y: -200, opacity: 0, duration: 0.24, ease: "power4.in" }, tCut - 0.24);
+      tl.set(outSel, { visibility: "hidden", y: 0 }, tCut);
+      tl.set(inSel, { visibility: "visible", x: 0, y: 200, scale: 1, opacity: 0.25 }, tCut);
+      tl.to(inSel, { y: 0, opacity: 1, duration: 0.34, ease: "power4.out" }, tCut);
+    }
 
-      tl.set(inSel, { visibility: "visible", x: 0, y: 220, scale: 1, filter: "blur(10px)", opacity: 0.35 }, tCut);
-      tl.to(inSel, { y: 0, filter: "blur(0px)", opacity: 1, duration: 0.30, ease: "power4.out" }, tCut);
+    function seamSlideDown(outSel, inSel, tCut) {
+      tl.to(outSel, { y: 200, opacity: 0, duration: 0.24, ease: "power4.in" }, tCut - 0.24);
+      tl.set(outSel, { visibility: "hidden", y: 0 }, tCut);
+      tl.set(inSel, { visibility: "visible", x: 0, y: -200, scale: 1, opacity: 0.25 }, tCut);
+      tl.to(inSel, { y: 0, opacity: 1, duration: 0.34, ease: "power4.out" }, tCut);
     }
 
     function seamZoomThrough(outSel, inSel, tCut) {
-      tl.to(outSel, { scale: 1.20, filter: "blur(12px)", duration: 0.22, ease: "power3.in" }, tCut - 0.22);
-      tl.to(outSel, { opacity: 0, duration: 0.14, ease: "none" }, tCut - 0.14);
-      tl.set(outSel, { visibility: "hidden", scale: 1, filter: "blur(0px)" }, tCut);
-
-      tl.set(inSel, { visibility: "visible", x: 0, y: 0, scale: 0.78, filter: "blur(12px)", opacity: 0.25 }, tCut);
-      tl.to(inSel, { scale: 1, filter: "blur(0px)", opacity: 1, duration: 0.34, ease: "expo.out" }, tCut);
-    }
-
-    function seamRackFocus(outSel, inSel, tCut) {
-      tl.to(outSel, { scale: 1.06, filter: "blur(14px)", duration: 0.20, ease: "power2.in" }, tCut - 0.20);
-      tl.set(outSel, { visibility: "hidden", opacity: 0, scale: 1, filter: "blur(0px)" }, tCut);
-
-      tl.set(inSel, { visibility: "visible", x: 0, y: 0, scale: 1.06, filter: "blur(14px)", opacity: 1 }, tCut);
-      tl.to(inSel, { scale: 1, filter: "blur(0px)", duration: 0.26, ease: "power2.out" }, tCut);
+      tl.to(outSel, { scale: 1.18, opacity: 0, duration: 0.22, ease: "power3.in" }, tCut - 0.22);
+      tl.set(outSel, { visibility: "hidden", scale: 1 }, tCut);
+      tl.set(inSel, { visibility: "visible", x: 0, y: 0, scale: 0.80, opacity: 0.25 }, tCut);
+      tl.to(inSel, { scale: 1, opacity: 1, duration: 0.34, ease: "expo.out" }, tCut);
     }
 
     function seamInversePayoff(outSel, inSel, tCut) {
-      tl.to(outSel, { scale: 0.80, y: -90, filter: "blur(12px)", duration: 0.22, ease: "power3.in" }, tCut - 0.22);
-      tl.to(outSel, { opacity: 0, duration: 0.14, ease: "none" }, tCut - 0.14);
-      tl.set(outSel, { visibility: "hidden", scale: 1, y: 0, filter: "blur(0px)" }, tCut);
-
-      tl.set(inSel, { visibility: "visible", x: 0, y: 120, scale: 1.20, filter: "blur(12px)", opacity: 0.25 }, tCut);
-      tl.to(inSel, { scale: 1, y: 0, filter: "blur(0px)", opacity: 1, duration: 0.36, ease: "expo.out" }, tCut);
+      tl.to(outSel, { scale: 0.82, y: -90, opacity: 0, duration: 0.22, ease: "power3.in" }, tCut - 0.22);
+      tl.set(outSel, { visibility: "hidden", scale: 1, y: 0 }, tCut);
+      tl.set(inSel, { visibility: "visible", x: 0, y: 120, scale: 1.16, opacity: 0.25 }, tCut);
+      tl.to(inSel, { scale: 1, y: 0, opacity: 1, duration: 0.36, ease: "expo.out" }, tCut);
     }
 
     const STEPS = [
-      [0.00, "BRAND RULES"], [7.88, "RULE 01 / 05"], [16.48, "RULE 02 / 05"],
-      [21.68, "RULE 03 / 05"], [27.26, "RULE 04 / 05"], [35.36, "RULE 05 / 05"], [44.10, "FREE GUIDE"]
+      [0.00, "BRAND RULES"], [8.20, "RULE 01 / 05"], [16.86, "RULE 02 / 05"],
+      [21.94, "RULE 03 / 05"], [27.56, "RULE 04 / 05"], [35.74, "RULE 05 / 05"],
+      [44.34, "SAVE & SHARE"], [51.76, "FREE GUIDE"], [63.96, "NEXT VIDEO"], [68.66, "DOMAIN DEALS"]
     ];
     for (const [ts, txt] of STEPS) tl.set("#tm-step-label", { textContent: txt }, ts);
 
-    // Beat 0 (0.00 -> 7.88)
+    // Beat 0: Animated Warning Flame + Pulsing Radar + 0->5 BorderBeam (0.00 -> 8.20)
     tl.set("#ms-0", { visibility: "visible", opacity: 1 }, 0.00);
-    tl.fromTo("#m0-3d", { scale: 0.90, y: 24 }, { scale: 1, y: 0, duration: 0.55, ease: "power3.out" }, 0.05);
-    tl.fromTo("#m0-wrong", { scale: 1 }, { scale: 1.16, duration: 0.22, ease: "back.out(1.7)" }, 0.72);
-    tl.to("#m0-wrong", { scale: 1, duration: 0.20 }, 0.94);
-    tl.to("#m0-p2", { opacity: 1, scale: 1.06, duration: 0.26, ease: "back.out(1.6)" }, 4.76);
-    tl.to("#m0-p2", { scale: 1, duration: 0.16 }, 5.02);
+    tl.fromTo("#m0-vec", { scale: 0.72, rotation: -12 }, { scale: 1, rotation: 0, duration: 0.45, ease: "back.out(1.7)" }, 0.05);
+    for (let k = 0; k < 5; k++) {
+      const bt = +(0.4 + k * 1.4).toFixed(2);
+      tl.fromTo("#m0-rad1", { scale: 0.85, opacity: 0.7, transformOrigin: "60px 60px" }, { scale: 1.25, opacity: 0.15, duration: 0.9, ease: "power2.out" }, bt);
+      tl.fromTo("#m0-flame", { scaleY: 0.92, transformOrigin: "60px 92px" }, { scaleY: 1.08, duration: 0.45, yoyo: true, repeat: 1 }, bt);
+    }
+    tl.fromTo("#m0-p1", { x: 24, opacity: 0 }, { x: 0, opacity: 1, duration: 0.36, ease: "power3.out" }, 0.15);
+    tl.fromTo("#m0-p2", { y: 24 }, { y: 0, opacity: 1, scale: 1.05, duration: 0.34, ease: "back.out(1.7)" }, 4.55);
+    tl.to("#m0-p2", { scale: 1, duration: 0.16 }, 4.89);
+    tl.to("#m0-beam", { strokeDashoffset: 0, duration: 3.10, ease: "none" }, 4.65);
+    for (let n = 1; n <= 5; n++) tl.set("#m0-num", { textContent: String(n) }, +(4.55 + n * 0.08).toFixed(2));
 
-    // Beat 1: Slide Left (7.88 -> 16.48)
-    seamSlideLeft("#ms-0", "#ms-1", 7.88);
-    tl.fromTo("#m1-stick", { scale: 1 }, { scale: 1.18, duration: 0.24, ease: "back.out(1.7)" }, 11.06);
-    tl.to("#m1-stick", { scale: 1, duration: 0.20 }, 11.30);
-    tl.to("#m1-res", { opacity: 1, scale: 1.06, duration: 0.28, ease: "back.out(1.7)" }, 13.06);
-    tl.to("#m1-res", { scale: 1, duration: 0.18 }, 13.34);
-    tl.to("#m1-trick", { opacity: 1, scale: 1.05, duration: 0.22 }, 14.26);
-    tl.to("#m1-trick", { scale: 1, duration: 0.14 }, 14.48);
+    // Beat 1: Slide Left + Curved AnimatedBeam + Starburst Explosion (8.20 -> 16.86)
+    gsap.set("#m1-res", { scale: 0.90 });
+    seamSlideLeft("#ms-0", "#ms-1", 8.20);
+    tl.fromTo("#m1-trick", { x: -30, opacity: 0 }, { x: 0, opacity: 1, duration: 0.34, ease: "back.out(1.4)" }, 12.60);
+    tl.fromTo("#m1-succ", { x: 30, opacity: 0 }, { x: 0, opacity: 1, duration: 0.34, ease: "back.out(1.4)" }, 12.68);
+    tl.to("#m1-beam-l", { strokeDashoffset: 0, duration: 1.70, ease: "power1.inOut" }, 12.80);
+    tl.to("#m1-beam-r", { strokeDashoffset: 0, duration: 1.70, ease: "power1.inOut" }, 12.88);
+    tl.to("#m1-res", { opacity: 1, scale: 1.12, duration: 0.32, ease: "back.out(1.8)" }, 13.10);
+    tl.to("#m1-res", { scale: 1, duration: 0.20 }, 13.42);
+    tl.fromTo("#m1-burst", { scale: 0.7, opacity: 0, transformOrigin: "470px 105px" }, { scale: 1.12, opacity: 1, duration: 0.35, ease: "expo.out" }, 13.12);
+    tl.to("#m1-burst", { opacity: 0, duration: 0.45 }, 13.65);
 
-    // Beat 2: Slide Up (16.48 -> 21.68)
-    seamSlideUp("#ms-1", "#ms-2", 16.48);
-    tl.to("#m2-hit", { opacity: 1, scale: 1.05, duration: 0.26, ease: "back.out(1.6)" }, 20.76);
-    tl.to("#m2-hit", { scale: 1, duration: 0.16 }, 21.02);
+    // Beat 2: Slide Up + Rotating Radar Sweep + BorderBeam Match (16.86 -> 21.94)
+    gsap.set("#m2-hit", { scale: 0.92 });
+    seamSlideUp("#ms-1", "#ms-2", 16.86);
+    tl.to("#m2-sweep", { rotation: 360, duration: 4.5, ease: "none" }, 17.00);
+    tl.to("#m2-shimmer", { x: 640, duration: 0.90, ease: "power2.inOut" }, 17.60);
+    tl.to("#m2-dot", { scale: 1.5, duration: 0.25, yoyo: true, repeat: 1, transformOrigin: "60px 60px" }, 20.50);
+    tl.to("#m2-hit", { opacity: 1, scale: 1.08, duration: 0.28, ease: "back.out(1.7)" }, 20.50);
+    tl.to("#m2-hit", { scale: 1, duration: 0.16 }, 20.78);
+    tl.to("#m2-beam", { strokeDashoffset: 0, duration: 1.30, ease: "none" }, 20.50);
 
-    // Beat 3: Zoom-Through (21.68 -> 27.26)
-    seamZoomThrough("#ms-2", "#ms-3", 21.68);
-    tl.fromTo("#m3-short", { scaleX: 1.24 }, { scaleX: 0.94, duration: 0.24, ease: "power4.inOut" }, 22.76);
-    tl.to("#m3-short", { scaleX: 1, duration: 0.16 }, 23.00);
-    tl.to("#m3-nike", { opacity: 1, scale: 1.06, duration: 0.24, ease: "back.out(1.7)" }, 24.36);
-    tl.to("#m3-nike", { scale: 1, duration: 0.16 }, 24.60);
-    tl.to("#m3-uber", { opacity: 1, scale: 1.06, duration: 0.24, ease: "back.out(1.7)" }, 24.84);
-    tl.to("#m3-uber", { scale: 1, duration: 0.16 }, 25.08);
-    tl.to("#m3-zain", { opacity: 1, scale: 1.06, duration: 0.24, ease: "back.out(1.7)" }, 25.44);
-    tl.to("#m3-zain", { scale: 1, duration: 0.16 }, 25.68);
-    tl.to("#m3-ok", { opacity: 1, scale: 1.04, duration: 0.24 }, 26.66);
+    // Beat 3: Camera Zoom-Through + Dancing Voice Wave + 3 Elevated Brand Cards (21.94 -> 27.56)
+    seamZoomThrough("#ms-2", "#ms-3", 21.94);
+    for (let i = 0; i < 6; i++) {
+      const wId = "#m3-w" + (i + 1);
+      for (let rep = 0; rep < 4; rep++) {
+        tl.to(wId, { scaleY: i % 2 === 0 ? 1.35 : 0.65, transformOrigin: "center center", duration: 0.45, ease: "sine.inOut" }, +(22.1 + rep * 1.1 + i * 0.08).toFixed(2));
+        tl.to(wId, { scaleY: 1.0, transformOrigin: "center center", duration: 0.45, ease: "sine.inOut" }, +(22.55 + rep * 1.1 + i * 0.08).toFixed(2));
+      }
+    }
+    tl.to("#m3-nike", { opacity: 1, y: -16, scale: 1.09, borderColor: "#F5A623", duration: 0.26, ease: "back.out(1.7)" }, 24.36);
+    tl.to("#m3-nike", { y: 0, scale: 1, duration: 0.22 }, 24.62);
+    tl.to("#m3-uber", { opacity: 1, y: -16, scale: 1.09, borderColor: "#F5A623", duration: 0.26, ease: "back.out(1.7)" }, 25.00);
+    tl.to("#m3-uber", { y: 0, scale: 1, duration: 0.22 }, 25.26);
+    tl.to("#m3-zain", { opacity: 1, y: -16, scale: 1.09, borderColor: "#F5A623", duration: 0.26, ease: "back.out(1.7)" }, 25.58);
+    tl.to("#m3-zain", { y: 0, scale: 1, duration: 0.22 }, 25.84);
 
-    // Beat 4: Slide Left (27.26 -> 35.36)
-    seamSlideLeft("#ms-3", "#ms-4", 27.26);
-    tl.to("#m4-egypt", { opacity: 1, scale: 1.04, duration: 0.24 }, 30.58);
-    tl.to("#m4-wipo", { opacity: 1, scale: 1.06, duration: 0.26, ease: "back.out(1.7)" }, 31.16);
-    tl.to("#m4-wipo", { scale: 1, duration: 0.16 }, 31.42);
-    tl.to("#m4-lock", { opacity: 1, scale: 1.06, duration: 0.22 }, 34.40);
-    tl.fromTo("#m4-no", { scale: 1 }, { scale: 1.32, duration: 0.20, ease: "back.out(1.8)" }, 34.94);
-    tl.to("#m4-no", { scale: 1, duration: 0.20 }, 35.14);
+    // Beat 4: Slide Right + Orbiting Globe + Padlock Shackle Snap (27.56 -> 35.74)
+    gsap.set("#m4-shackle", { y: -10 });
+    seamSlideRight("#ms-3", "#ms-4", 27.56);
+    tl.to("#m4-ring", { rotation: 360, duration: 7.80, ease: "none" }, 27.70);
+    tl.to("#m4-egypt", { opacity: 1, y: -8, duration: 0.26, ease: "back.out(1.5)" }, 30.56);
+    tl.to("#m4-egypt", { y: 0, duration: 0.16 }, 30.82);
+    tl.to("#m4-wipo", { opacity: 1, y: -10, scale: 1.06, duration: 0.26, ease: "back.out(1.7)" }, 31.16);
+    tl.to("#m4-wipo", { y: 0, scale: 1, duration: 0.16 }, 31.42);
+    tl.to("#m4-shackle", { y: 0, duration: 0.18, ease: "power4.in" }, 34.30);
+    tl.to("#m4-lock", { opacity: 1, scale: 1.12, duration: 0.24, ease: "back.out(1.8)" }, 34.36);
+    tl.to("#m4-lock", { scale: 1, duration: 0.18 }, 34.60);
 
-    // Beat 5: Rack-Focus Blur-Cut (35.36 -> 44.10)
-    seamRackFocus("#ms-4", "#ms-5", 35.36);
-    tl.to("#m5-com", { opacity: 1, scale: 1.06, duration: 0.22, ease: "back.out(1.6)" }, 38.50);
-    tl.to("#m5-com", { scale: 1, duration: 0.14 }, 38.72);
-    tl.to("#m5-ai", { opacity: 1, scale: 1.06, duration: 0.22, ease: "back.out(1.6)" }, 39.34);
-    tl.to("#m5-ai", { scale: 1, duration: 0.14 }, 39.56);
-    tl.to("#m5-io", { opacity: 1, scale: 1.06, duration: 0.22, ease: "back.out(1.6)" }, 39.80);
-    tl.to("#m5-io", { scale: 1, duration: 0.14 }, 40.02);
-    tl.to("#m5-check", { opacity: 1, scale: 1.05, duration: 0.26, ease: "back.out(1.6)" }, 42.58);
-    tl.to("#m5-check", { scale: 1, duration: 0.14 }, 42.84);
+    // Beat 5: Slide Down + Orbiting Globe + TLD Launch Pills (35.74 -> 44.34)
+    seamSlideDown("#ms-4", "#ms-5", 35.74);
+    tl.to("#m5-orb", { rotation: 360, transformOrigin: "60px 60px", duration: 8.0, ease: "none" }, 35.90);
+    tl.to("#m5-com", { opacity: 1, y: -12, scale: 1.09, borderColor: "#F5A623", duration: 0.24, ease: "back.out(1.6)" }, 38.60);
+    tl.to("#m5-com", { y: 0, scale: 1, duration: 0.16 }, 38.84);
+    tl.to("#m5-ai", { opacity: 1, y: -12, scale: 1.09, borderColor: "#F5A623", duration: 0.24, ease: "back.out(1.6)" }, 39.34);
+    tl.to("#m5-ai", { y: 0, scale: 1, duration: 0.16 }, 39.58);
+    tl.to("#m5-io", { opacity: 1, y: -12, scale: 1.09, borderColor: "#D81E2B", duration: 0.24, ease: "back.out(1.6)" }, 40.22);
+    tl.to("#m5-io", { y: 0, scale: 1, duration: 0.16 }, 40.46);
 
-    // Beat 6: Inverse Zoom + Slide Up Payoff (44.10 -> 48.40)
-    seamInversePayoff("#ms-5", "#ms-6", 44.10);
-    tl.fromTo("#m6-cursor", { opacity: 0, x: 180, y: 90 }, { opacity: 1, x: 90, y: 18, duration: 0.48, ease: "power3.out" }, 46.60);
-    tl.to("#m6-cursor", { scale: 0.84, duration: 0.09 }, 47.18);
-    tl.to("#m6-cursor", { scale: 1.0, duration: 0.14 }, 47.27);
-    tl.fromTo("#m6-btn", { scale: 1 }, { scale: 1.09, duration: 0.20, ease: "back.out(1.8)" }, 47.20);
-    tl.to("#m6-btn", { scale: 1, duration: 0.18 }, 47.40);
+    // Beat 6: Camera Inverse Payoff + Bookmark Fill + Flying Paper Plane (44.34 -> 51.76)
+    gsap.set("#m6-share", { y: 20 });
+    seamInversePayoff("#ms-5", "#ms-6", 44.34);
+    tl.to("#m6-bmark", { opacity: 1, duration: 0.28, ease: "power2.out" }, 44.64);
+    tl.fromTo("#m6-save", { y: 18, scale: 0.94 }, { y: 0, scale: 1.06, duration: 0.24, ease: "back.out(1.7)" }, 44.64);
+    tl.to("#m6-save", { scale: 1, duration: 0.16 }, 44.88);
+    tl.to("#m6-beam", { strokeDashoffset: 0, duration: 2.80, ease: "none" }, 44.70);
+    tl.to("#m6-share", { opacity: 1, y: 0, scale: 1.06, borderColor: "#F5A623", duration: 0.28, ease: "back.out(1.6)" }, 47.76);
+    tl.to("#m6-share", { scale: 1, duration: 0.16 }, 48.04);
+    tl.fromTo("#m6-plane", { x: -10, y: 10 }, { x: 8, y: -8, duration: 0.45, ease: "power2.out" }, 47.80);
+    tl.to("#m6-plane", { x: 0, y: 0, duration: 0.35 }, 48.25);
+
+    // Beat 7: Slide Down + Click Ripple + Opening Book Vector (51.76 -> 63.96)
+    seamSlideDown("#ms-6", "#ms-7", 51.76);
+    tl.to("#m7-follow", { opacity: 1, scale: 1.05, borderColor: "#F5A623", duration: 0.24, ease: "back.out(1.6)" }, 52.72);
+    tl.to("#m7-follow", { scale: 1, duration: 0.16 }, 52.96);
+    tl.fromTo("#m7-cursor", { opacity: 0, x: 110, y: 50 }, { opacity: 1, x: 12, y: 12, duration: 0.42, ease: "power3.out" }, 53.78);
+    tl.to("#m7-cursor", { scale: 0.80, duration: 0.09 }, 54.22);
+    tl.to("#m7-cursor", { scale: 1.0, duration: 0.14 }, 54.31);
+    tl.fromTo("#m7-ripple", { scale: 0.4, opacity: 0.9 }, { scale: 2.8, opacity: 0, duration: 0.55, ease: "power2.out" }, 54.22);
+    tl.fromTo("#m7-btn", { scale: 1 }, { scale: 1.09, duration: 0.22, ease: "back.out(1.8)" }, 54.22);
+    tl.to("#m7-btn", { scale: 1, duration: 0.18 }, 54.44);
+    tl.to("#m7-shimmer", { x: 440, duration: 0.72, ease: "power2.inOut" }, 54.40);
+    tl.to("#m7-tool", { opacity: 1, scale: 1.08, duration: 0.26, ease: "back.out(1.7)" }, 56.74);
+    tl.to("#m7-tool", { scale: 1, duration: 0.16 }, 57.00);
+    tl.fromTo("#m7-book", { scaleX: 0.72 }, { scaleX: 1.10, duration: 0.30, ease: "back.out(1.7)" }, 56.74);
+    tl.to("#m7-book", { scaleX: 1, duration: 0.18 }, 57.04);
+
+    // Beat 8: Slide Left + Circular Lightning Progress Ring (63.96 -> 68.66)
+    seamSlideLeft("#ms-7", "#ms-8", 63.96);
+    tl.to("#m8-ring", { strokeDashoffset: 0, duration: 3.90, ease: "power1.inOut" }, 64.15);
+    tl.to("#m8-p1", { opacity: 1, y: -10, scale: 1.06, duration: 0.24, ease: "back.out(1.6)" }, 66.00);
+    tl.to("#m8-p1", { y: 0, scale: 1, duration: 0.16 }, 66.24);
+    tl.to("#m8-p2", { opacity: 1, y: -10, scale: 1.06, duration: 0.24, ease: "back.out(1.6)" }, 66.80);
+    tl.to("#m8-p2", { y: 0, scale: 1, duration: 0.16 }, 67.04);
+
+    // Beat 9: Slide Right + Gift & Price Tag Vectors + BorderBeam $3 (68.66 -> 77.07)
+    seamSlideRight("#ms-8", "#ms-9", 68.66);
+    tl.fromTo("#m9-free", { scale: 0.95 }, { scale: 1.06, borderColor: "#F5A623", duration: 0.24, ease: "back.out(1.7)" }, 71.04);
+    tl.to("#m9-free", { scale: 1, duration: 0.16 }, 71.28);
+    tl.to("#m9-three", { opacity: 1, scale: 1.09, duration: 0.28, ease: "back.out(1.8)" }, 74.85);
+    tl.to("#m9-three", { scale: 1, duration: 0.20 }, 75.13);
+    tl.fromTo("#m9-tag", { rotation: -20, scale: 0.8 }, { rotation: 0, scale: 1.15, duration: 0.30, ease: "back.out(1.8)" }, 74.85);
+    tl.to("#m9-tag", { scale: 1, duration: 0.18 }, 75.15);
+    tl.to("#m9-beam", { strokeDashoffset: 0, duration: 2.10, ease: "none" }, 74.90);
+    tl.to("#m9-shimmer", { x: 560, duration: 0.85, ease: "power2.inOut" }, 75.00);
 
     window.__timelines = window.__timelines || {};
     window.__timelines["top-motion"] = tl;

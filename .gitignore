@@ -8,6 +8,10 @@ __pycache__/
 node_modules/
 .hyperframes/
 .transcode-cache/
+.thumbnails/
+.waveform-cache/
+*/.thumbnails/
+*/.waveform-cache/
 renders/.trickces_raw_render.hf-transaction-*
 */renders/.trickces_raw_render.hf-transaction-*
 
