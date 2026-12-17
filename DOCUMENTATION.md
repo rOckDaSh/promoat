@@ -349,3 +349,4 @@ Before starting any new Promoat video task in this workspace:
    - Visual defect on 1 scene → `POST /videos/{id}/fix-scene` **without `description`** (`dry_run: true` first).
    - Minor trailing pause or `720×1264` → `1080×1920` upscale + captions → handle locally in `ffmpeg` and [`rockdash-live-reel/`](./rockdash-live-reel/).
 6. **Log every job ID:** Save `workflow_id`, `Idempotency-Key`, and `credits_consumed` in [`docs/PROMOAT_ISSUES_AND_LEDGER.md`](./docs/PROMOAT_ISSUES_AND_LEDGER.md).
+7. **Review post-Moatassem troubleshooting & surgical sync playbook:** Read [`PRODUCTION_LOG_POST_MOATASSEM.md`](./PRODUCTION_LOG_POST_MOATASSEM.md) for the complete 7-job log (`454 → 270` credits), Adobe Podcast volume-matching rules, `crop/scale` alignment, `50ms` silence cutting, and how the final `77.07s` reel was stitched.
