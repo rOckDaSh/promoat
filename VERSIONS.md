@@ -4,7 +4,21 @@
 
 ---
 
-## `v4.0.0` — 2026-12-17 *(الإصدار الحالي)*
+## `v5.0.0` — 2026-12-18 *(الإصدار الحالي)*
+**إنتاج فيديو ريلز شهادة HTTPS / Cloudflare (`53.88s`) بالصوت المستنسخ والليبسنج المزامن وماستر Adobe Podcast**
+
+- **توليد وضبط الصوت بالعامية المصرية (`Promoat /tts`):**
+  - إنتاج السكربت الكامل (`Cloudflare Free SSL / DNS / Full (strict) / Always Use HTTPS`) عبر `POST /tts` على الصوت المستنسخ (`pv_20261210T213416Z-ogljq0ru0lhknjuj`) وتنقيح النطق المصري عبر مراحل [`voice_https_cloudflare_raw.mp3`](./voice_https_cloudflare_raw.mp3) → [`v2`](./voice_https_cloudflare_v2.mp3) → [`v3`](./voice_https_cloudflare_v3.mp3) → [`v4`](./voice_https_cloudflare_v4.mp3) / [`v4_rosasi`](./voice_https_cloudflare_v4_rosasi.mp3) (`Orange / Gray` و`بلاش تختار Flexible`).
+  - باتش تعديل جملة `"عشان الـ Email ما يقعش"` صوتياً في [`voice_https_cloudflare_v5.mp3`](./voice_https_cloudflare_v5.mp3) (`53.88s`) ثم تمريره على **Adobe Podcast Enhance** → [`voice_https_cloudflare_adobe.mp3`](./voice_https_cloudflare_adobe.mp3) (`48 kHz` · `mean_volume: -21.6 dB`).
+- **توليد الفيديو والليبسنج والمزامنة الدقيقة (`Promoat /videos` + `FFmpeg`):**
+  - توليد الفيديو الخام الأساسي [`https_video_promoat_raw.mp4`](./https_video_promoat_raw.mp4) (`partner_h3t_13f4fd300157d23e496700c491f0e524` · `720×1264` · `24 fps` · `56.25s` · `6` مشاهد · `138` كريدت) بنفس كادر الفيديو الأول وآخر CTA.
+  - توليد لقطة الليبسنج البديلة لجملة `"الموقع Orange، والإيميل Gray، عشان الـ Email ما يقعش"` (`5.04s` · `18` كريدت) → [`https_email_patch_promoat_raw.mp4`](./https_email_patch_promoat_raw.mp4) (`partner_h3t_414235695fd7ecf6007f75348f7fc8b8`).
+  - قص فجوات التقطيع بين المشاهد ومحاذاة `14` شريحة بالـ `10ms RMS Cross-Correlation` (أقصى انحراف لحظي `≤ 0.07s`، و`0.00s` مع صوت Adobe) لإنتاج الماستر الجاهز للمونتاج [`https_video_synced.mp4`](./https_video_synced.mp4) (`53.875s` · `720×1264` · `24 fps` · `20 MB`).
+  - **الرصيد المتبقي في Promoat:** `36` كريدت.
+
+---
+
+## `v4.0.0` — 2026-12-17 *(Commit `5ff93ef`)*
 **ترقية مشروع HyperFrames (`rockdash-live-reel/`) إلى النسخة الكاملة `77.07s` + كابشن Typing + كروت Magic UI متحركة**
 
 - **الفيديو والصوت الكامل (`77.07s`):**
